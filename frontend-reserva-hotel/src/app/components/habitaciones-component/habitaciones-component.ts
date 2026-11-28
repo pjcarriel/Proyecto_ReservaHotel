@@ -21,6 +21,8 @@ import { EstadoHabitacion, HabitacionRequest, HabitacionResponse } from '../../m
 import { TipoHabitacionResponse } from '../../models/tipo-habitacion';
 import { HabitacionService } from '../../services/habitacion-service';
 import { TipoHabitacionService } from '../../services/tipo-habitacion-service';
+import { LoginService } from '../../services/login-service';
+import { Rol } from '../../models/rol';
 
 const textoNoVacio: ValidatorFn = (control) =>
   typeof control.value === 'string' && !control.value.trim() ? { blanco: true } : null;
@@ -45,6 +47,7 @@ const estadoValido: ValidatorFn = (control) =>
 })
 export class HabitacionesComponent implements OnInit {
   private readonly service = inject(HabitacionService);
+  private readonly loginService = inject(LoginService);
   private readonly tipoService = inject(TipoHabitacionService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly fb = inject(FormBuilder).nonNullable;
@@ -67,6 +70,7 @@ export class HabitacionesComponent implements OnInit {
   readonly errorFormulario = signal<string | null>(null);
   readonly errorEliminacion = signal<string | null>(null);
   readonly mensajeExito = signal<string | null>(null);
+  readonly puedeEliminar = computed(() => this.loginService.isRole([Rol.ADMIN]));
 
   readonly ocupado = computed(
     () =>
@@ -257,7 +261,7 @@ export class HabitacionesComponent implements OnInit {
   }
 
   solicitarEliminar(habitacion: HabitacionResponse): void {
-    if (this.ocupado()) return;
+    if (!this.puedeEliminar() || this.ocupado()) return;
     this.habitacionAEliminar.set(habitacion);
     this.errorEliminacion.set(null);
     this.mensajeExito.set(null);
@@ -266,7 +270,7 @@ export class HabitacionesComponent implements OnInit {
 
   confirmarEliminar(): void {
     const habitacion = this.habitacionAEliminar();
-    if (!habitacion || this.eliminando()) return;
+    if (!this.puedeEliminar() || !habitacion || this.eliminando()) return;
     this.eliminando.set(true);
     this.errorEliminacion.set(null);
     this.service

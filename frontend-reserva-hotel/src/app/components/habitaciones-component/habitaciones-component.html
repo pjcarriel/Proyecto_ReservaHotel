@@ -166,15 +166,17 @@
                   >
                     {{ cargandoEdicion() === habitacion.id ? 'Abriendo…' : 'Editar' }}
                   </button>
-                  <button
-                    type="button"
-                    class="btn accion accion-peligro"
-                    [attr.aria-label]="'Eliminar habitación ' + habitacion.numero"
-                    [disabled]="ocupado()"
-                    (click)="solicitarEliminar(habitacion)"
-                  >
-                    Eliminar
-                  </button>
+                  @if (puedeEliminar()) {
+                    <button
+                      type="button"
+                      class="btn accion accion-peligro"
+                      [attr.aria-label]="'Eliminar habitación ' + habitacion.numero"
+                      [disabled]="ocupado()"
+                      (click)="solicitarEliminar(habitacion)"
+                    >
+                      Eliminar
+                    </button>
+                  }
                 </div>
               </td>
             </tr>

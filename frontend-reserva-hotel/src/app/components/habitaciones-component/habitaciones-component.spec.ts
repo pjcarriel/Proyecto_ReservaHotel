@@ -6,6 +6,7 @@ import { TipoHabitacionService } from '../../services/tipo-habitacion-service';
 import { HabitacionRequest, HabitacionResponse } from '../../models/habitacion';
 import { TipoHabitacionResponse } from '../../models/tipo-habitacion';
 import { HabitacionesComponent } from './habitaciones-component';
+import { LoginService } from '../../services/login-service';
 
 const tipo: TipoHabitacionResponse = {
   id: 2,
@@ -41,12 +42,14 @@ describe('HabitacionesComponent', () => {
   let fixture: ComponentFixture<HabitacionesComponent>;
   let component: HabitacionesComponent;
   let service: ReturnType<typeof servicioSimulado>;
+  let login: { isRole: ReturnType<typeof vi.fn> };
   let tiposService: {
     listar: ReturnType<typeof vi.fn<() => ReturnType<TipoHabitacionService['listar']>>>;
   };
 
   beforeEach(async () => {
     service = servicioSimulado();
+    login = { isRole: vi.fn(() => true) };
     tiposService = { listar: vi.fn(() => of([tipo])) };
     await TestBed.configureTestingModule({
       imports: [HabitacionesComponent],
@@ -54,6 +57,7 @@ describe('HabitacionesComponent', () => {
         provideRouter([]),
         { provide: HabitacionService, useValue: service },
         { provide: TipoHabitacionService, useValue: tiposService },
+        { provide: LoginService, useValue: login },
       ],
     }).compileComponents();
     fixture = TestBed.createComponent(HabitacionesComponent);
@@ -78,6 +82,30 @@ describe('HabitacionesComponent', () => {
     });
   }
   const abierto = () => document.querySelector('dialog[open]');
+
+  it('el recepcionista puede crear y editar, pero no ve ni ejecuta eliminar', () => {
+    login.isRole.mockReturnValue(false);
+    iniciar();
+    expect(
+      (fixture.nativeElement as HTMLElement).querySelectorAll('tbody .accion-peligro'),
+    ).toHaveLength(0);
+    expect(
+      (fixture.nativeElement as HTMLElement).querySelector('tbody .btn-secundario'),
+    ).toBeTruthy();
+    component.solicitarEliminar(habitacion);
+    component.habitacionAEliminar.set(habitacion);
+    component.confirmarEliminar();
+    expect(service.eliminar).not.toHaveBeenCalled();
+    component.nuevo();
+    expect(abierto()).toBeTruthy();
+  });
+
+  it('el administrador ve la acción de eliminar en la tabla', () => {
+    iniciar();
+    expect(
+      (fixture.nativeElement as HTMLElement).querySelectorAll('tbody .accion-peligro'),
+    ).toHaveLength(1);
+  });
 
   it('muestra tipo y estado, y combina el filtro por estado con la búsqueda', () => {
     service.listar.mockReturnValue(

@@ -184,3 +184,20 @@ Casos comprobados para repetir al disponer del formulario:
 - Huésped inexistente: HTTP 404.
 - Cancelar desde la pantalla cambia el estado a `CANCELADA` y permite reservar
   de nuevo las mismas fechas. La cancelación conserva el historial.
+
+## Pruebas con roles — actividad #28
+
+El 28 de noviembre de 2026 se probaron Tipos y Habitaciones con login real como
+ADMIN y RECEPCIONISTA. Ambos pueden consultar, crear y editar. Solo ADMIN ve y
+ejecuta eliminar; un DELETE directo como RECEPCIONISTA devuelve 403. El backend
+responde 401 al acceder al negocio sin token, con token inválido o expirado.
+
+Se registraron y corrigieron los errores #56 (permisos del backend), #57
+(eliminación ofrecida al recepcionista) y #58 (Bearer vacío). La compilación de
+producción y las 68 pruebas Angular pasaron. Se completaron 14 comprobaciones en
+Chrome para ambos roles, incluidas la persistencia, los filtros, los guards y
+el envío del encabezado Authorization, sin errores JavaScript.
+
+La colección final, el entorno de ejemplo y los resultados de los 27 endpoints
+están en [docs/postman](../docs/postman/README.md). Las pruebas usan una base
+MySQL temporal independiente y no guardan credenciales reales en el repositorio.
