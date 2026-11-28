@@ -1,23 +1,48 @@
 {
   "info": {
     "name": "ReservaHotel - Usuario y Login JWT",
-    "description": "Prueba el login con JWT y el CRUD de usuarios. Ejecutar en orden con Run collection. El primer paso inicia sesión con el admin inicial (admin / Admin2026*) y guarda el token; las demás peticiones lo envían en el header Authorization.",
+    "description": "Prueba el login con JWT y el CRUD de usuarios. Ejecutar en orden con Run collection. El primer paso inicia sesión con el admin inicial (admin / Admin2026*) y guarda el token; las demás peticiones lo envían en el header Authorization.\nAutenticación: configura adminUsername y adminPassword en un entorno local. Requiere rol ADMIN. Los tokens se conservan solo durante la ejecución.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
-    { "key": "baseUrl", "value": "http://localhost:8080" },
-    { "key": "token", "value": "" },
-    { "key": "usuarioId", "value": "" },
-    { "key": "usernamePrueba", "value": "" }
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "usuarioId",
+      "value": ""
+    },
+    {
+      "key": "usernamePrueba",
+      "value": ""
+    }
   ],
   "auth": {
     "type": "bearer",
-    "bearer": [ { "key": "token", "value": "{{token}}", "type": "string" } ]
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{tokenAdmin}}",
+        "type": "string"
+      }
+    ]
   },
   "item": [
     {
       "name": "01 - Login admin",
       "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.variables.set('passwordPrueba', 'Aa1!' + pm.variables.replaceIn('{{$guid}}'));",
+              "pm.variables.set('nuevoPasswordPrueba', 'Bb2!' + pm.variables.replaceIn('{{$guid}}'));",
+              "pm.variables.set('passwordIncorrecto', 'Cc3!' + pm.variables.replaceIn('{{$guid}}'));"
+            ]
+          }
+        },
         {
           "listen": "test",
           "script": {
@@ -28,7 +53,7 @@
               "    const r = pm.response.json().result;",
               "    pm.expect(r.token).to.be.a('string').and.not.empty;",
               "    pm.expect(r.rol).to.eql('ADMIN');",
-              "    pm.collectionVariables.set('token', r.token);",
+              "    pm.variables.set('tokenAdmin', r.token);",
               "});",
               "pm.collectionVariables.set('usernamePrueba', 'recep' + Date.now());"
             ]
@@ -36,11 +61,21 @@
         }
       ],
       "request": {
-        "auth": { "type": "noauth" },
+        "auth": {
+          "type": "noauth"
+        },
         "method": "POST",
-        "header": [ { "key": "Content-Type", "value": "application/json" } ],
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
         "url": "{{baseUrl}}/api/v1/auth/login",
-        "body": { "mode": "raw", "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"Admin2026*\"\n}" }
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"{{adminUsername}}\",\n  \"password\": \"{{adminPassword}}\"\n}"
+        }
       }
     },
     {
@@ -48,15 +83,30 @@
       "event": [
         {
           "listen": "test",
-          "script": { "type": "text/javascript", "exec": [ "pm.test('401', () => pm.response.to.have.status(401));" ] }
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('401', () => pm.response.to.have.status(401));"
+            ]
+          }
         }
       ],
       "request": {
-        "auth": { "type": "noauth" },
+        "auth": {
+          "type": "noauth"
+        },
         "method": "POST",
-        "header": [ { "key": "Content-Type", "value": "application/json" } ],
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
         "url": "{{baseUrl}}/api/v1/auth/login",
-        "body": { "mode": "raw", "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"incorrecta\"\n}" }
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"{{adminUsername}}\",\n  \"password\": \"{{passwordIncorrecto}}\"\n}"
+        }
       }
     },
     {
@@ -80,9 +130,17 @@
       ],
       "request": {
         "method": "POST",
-        "header": [ { "key": "Content-Type", "value": "application/json" } ],
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
         "url": "{{baseUrl}}/api/v1/usuario",
-        "body": { "mode": "raw", "raw": "{\n  \"username\": \"{{usernamePrueba}}\",\n  \"password\": \"clave12345\",\n  \"rol\": \"RECEPCIONISTA\"\n}" }
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"{{usernamePrueba}}\",\n  \"password\": \"{{passwordPrueba}}\",\n  \"rol\": \"RECEPCIONISTA\"\n}"
+        }
       }
     },
     {
@@ -90,14 +148,27 @@
       "event": [
         {
           "listen": "test",
-          "script": { "type": "text/javascript", "exec": [ "pm.test('409', () => pm.response.to.have.status(409));" ] }
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('409', () => pm.response.to.have.status(409));"
+            ]
+          }
         }
       ],
       "request": {
         "method": "POST",
-        "header": [ { "key": "Content-Type", "value": "application/json" } ],
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
         "url": "{{baseUrl}}/api/v1/usuario",
-        "body": { "mode": "raw", "raw": "{\n  \"username\": \"{{usernamePrueba}}\",\n  \"password\": \"clave12345\",\n  \"rol\": \"RECEPCIONISTA\"\n}" }
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"{{usernamePrueba}}\",\n  \"password\": \"{{passwordPrueba}}\",\n  \"rol\": \"RECEPCIONISTA\"\n}"
+        }
       }
     },
     {
@@ -105,14 +176,27 @@
       "event": [
         {
           "listen": "test",
-          "script": { "type": "text/javascript", "exec": [ "pm.test('400', () => pm.response.to.have.status(400));" ] }
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('400', () => pm.response.to.have.status(400));"
+            ]
+          }
         }
       ],
       "request": {
         "method": "POST",
-        "header": [ { "key": "Content-Type", "value": "application/json" } ],
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
         "url": "{{baseUrl}}/api/v1/usuario",
-        "body": { "mode": "raw", "raw": "{\n  \"username\": \"ab\",\n  \"password\": \"corta\"\n}" }
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"ab\",\n  \"password\": \"corta\"\n}"
+        }
       }
     },
     {
@@ -131,31 +215,55 @@
           }
         }
       ],
-      "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/usuario" }
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/usuario"
+      }
     },
     {
       "name": "07 - Buscar usuario por id",
       "event": [
         {
           "listen": "test",
-          "script": { "type": "text/javascript", "exec": [ "pm.test('200', () => pm.response.to.have.status(200));" ] }
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200', () => pm.response.to.have.status(200));"
+            ]
+          }
         }
       ],
-      "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/usuario/{{usuarioId}}" }
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/usuario/{{usuarioId}}"
+      }
     },
     {
       "name": "08 - Actualizar usuario",
       "event": [
         {
           "listen": "test",
-          "script": { "type": "text/javascript", "exec": [ "pm.test('200', () => pm.response.to.have.status(200));" ] }
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200', () => pm.response.to.have.status(200));"
+            ]
+          }
         }
       ],
       "request": {
         "method": "PUT",
-        "header": [ { "key": "Content-Type", "value": "application/json" } ],
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
         "url": "{{baseUrl}}/api/v1/usuario/{{usuarioId}}",
-        "body": { "mode": "raw", "raw": "{\n  \"username\": \"{{usernamePrueba}}\",\n  \"password\": \"nuevaClave1\",\n  \"rol\": \"RECEPCIONISTA\"\n}" }
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"{{usernamePrueba}}\",\n  \"password\": \"{{nuevoPasswordPrueba}}\",\n  \"rol\": \"RECEPCIONISTA\"\n}"
+        }
       }
     },
     {
@@ -175,11 +283,21 @@
         }
       ],
       "request": {
-        "auth": { "type": "noauth" },
+        "auth": {
+          "type": "noauth"
+        },
         "method": "POST",
-        "header": [ { "key": "Content-Type", "value": "application/json" } ],
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
         "url": "{{baseUrl}}/api/v1/auth/login",
-        "body": { "mode": "raw", "raw": "{\n  \"username\": \"{{usernamePrueba}}\",\n  \"password\": \"nuevaClave1\"\n}" }
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"{{usernamePrueba}}\",\n  \"password\": \"{{nuevoPasswordPrueba}}\"\n}"
+        }
       }
     },
     {
@@ -200,9 +318,17 @@
       ],
       "request": {
         "method": "PATCH",
-        "header": [ { "key": "Content-Type", "value": "application/json" } ],
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
         "url": "{{baseUrl}}/api/v1/usuario/{{usuarioId}}",
-        "body": { "mode": "raw", "raw": "{\n  \"activo\": false\n}" }
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"activo\": false\n}"
+        }
       }
     },
     {
@@ -210,15 +336,30 @@
       "event": [
         {
           "listen": "test",
-          "script": { "type": "text/javascript", "exec": [ "pm.test('401', () => pm.response.to.have.status(401));" ] }
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('401', () => pm.response.to.have.status(401));"
+            ]
+          }
         }
       ],
       "request": {
-        "auth": { "type": "noauth" },
+        "auth": {
+          "type": "noauth"
+        },
         "method": "POST",
-        "header": [ { "key": "Content-Type", "value": "application/json" } ],
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
         "url": "{{baseUrl}}/api/v1/auth/login",
-        "body": { "mode": "raw", "raw": "{\n  \"username\": \"{{usernamePrueba}}\",\n  \"password\": \"nuevaClave1\"\n}" }
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"{{usernamePrueba}}\",\n  \"password\": \"{{nuevoPasswordPrueba}}\"\n}"
+        }
       }
     },
     {
@@ -226,20 +367,36 @@
       "event": [
         {
           "listen": "test",
-          "script": { "type": "text/javascript", "exec": [ "pm.test('200', () => pm.response.to.have.status(200));" ] }
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200', () => pm.response.to.have.status(200));"
+            ]
+          }
         }
       ],
-      "request": { "method": "DELETE", "url": "{{baseUrl}}/api/v1/usuario/{{usuarioId}}" }
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/api/v1/usuario/{{usuarioId}}"
+      }
     },
     {
       "name": "13 - Buscar usuario eliminado (404)",
       "event": [
         {
           "listen": "test",
-          "script": { "type": "text/javascript", "exec": [ "pm.test('404', () => pm.response.to.have.status(404));" ] }
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('404', () => pm.response.to.have.status(404));"
+            ]
+          }
         }
       ],
-      "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/usuario/{{usuarioId}}" }
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/usuario/{{usuarioId}}"
+      }
     }
   ]
 }
