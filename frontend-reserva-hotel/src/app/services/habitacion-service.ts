@@ -1,24 +1,42 @@
-import { Injectable, inject } from '@angular/core';
+import { inject, Service } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable, map } from 'rxjs';
+import { map, Observable } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { ActionResponse } from '../models/action-response';
-import { Habitacion } from '../models/habitacion';
+import { HabitacionRequest, HabitacionResponse } from '../models/habitacion';
 
-@Injectable({ providedIn: 'root' })
+@Service()
 export class HabitacionService {
-  private http = inject(HttpClient);
-  private url = `${environment.apiURL}/habitacion`;
+  private readonly http = inject(HttpClient);
+  private readonly url = `${environment.apiURL}/habitacion`;
 
-  listar(): Observable<Habitacion[]> {
+  listar(): Observable<HabitacionResponse[]> {
     return this.http
-      .get<ActionResponse<Habitacion[]>>(this.url)
-      .pipe(map(res => res.result));
+      .get<ActionResponse<HabitacionResponse[]>>(this.url)
+      .pipe(map((res) => res.result));
   }
 
-  buscarPorId(id: number): Observable<Habitacion> {
+  buscar(id: number): Observable<HabitacionResponse> {
     return this.http
-      .get<ActionResponse<Habitacion>>(`${this.url}/${id}`)
-      .pipe(map(res => res.result));
+      .get<ActionResponse<HabitacionResponse>>(`${this.url}/${id}`)
+      .pipe(map((res) => res.result));
+  }
+
+  crear(datos: HabitacionRequest): Observable<HabitacionResponse> {
+    return this.http
+      .post<ActionResponse<HabitacionResponse>>(this.url, datos)
+      .pipe(map((res) => res.result));
+  }
+
+  actualizar(id: number, datos: HabitacionRequest): Observable<HabitacionResponse> {
+    return this.http
+      .put<ActionResponse<HabitacionResponse>>(`${this.url}/${id}`, datos)
+      .pipe(map((res) => res.result));
+  }
+
+  eliminar(id: number): Observable<null> {
+    return this.http
+      .delete<ActionResponse<null>>(`${this.url}/${id}`)
+      .pipe(map((res) => res.result));
   }
 }

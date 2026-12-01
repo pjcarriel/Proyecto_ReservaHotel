@@ -48,9 +48,12 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                     .requestMatchers("/error").permitAll()
                     .requestMatchers(HttpMethod.POST, "/api/v1/auth/login").permitAll()
-                    // TODO (tarea #27, jueves 26): proteger por rol y cambiar a .anyRequest().authenticated()
-                    // Mientras tanto todo sigue abierto para que el equipo pueda probar sin token
-                    .anyRequest().permitAll())
+                    .requestMatchers(HttpMethod.GET, "/api/v1/health").permitAll()
+                    .requestMatchers("/api/v1/usuario", "/api/v1/usuario/**").hasRole("ADMIN")
+                    .requestMatchers(HttpMethod.DELETE,
+                            "/api/v1/tipo-habitacion", "/api/v1/tipo-habitacion/**",
+                            "/api/v1/habitacion", "/api/v1/habitacion/**").hasRole("ADMIN")
+                    .anyRequest().hasAnyRole("ADMIN", "RECEPCIONISTA"))
                 .exceptionHandling(ex -> ex
                     .authenticationEntryPoint((request, response, authException) -> {
                         respuesta(response, HttpServletResponse.SC_UNAUTHORIZED, "Usuario no logeado");
