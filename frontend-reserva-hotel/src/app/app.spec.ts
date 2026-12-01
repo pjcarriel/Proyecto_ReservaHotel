@@ -94,4 +94,18 @@ describe('App', () => {
 
     expect(router.url).toBe('/');
   });
+
+  it('el menú del RECEPCIONISTA no muestra Usuarios ni la sección Administración', async () => {
+    guardarSesion('RECEPCIONISTA');
+    await configurar();
+    const fixture = TestBed.createComponent(App);
+    await TestBed.inject(Router).navigateByUrl('/');
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const menu = (fixture.nativeElement as HTMLElement).querySelector('aside nav')!;
+    expect(menu.querySelectorAll('li').length).toBe(5);
+    expect(menu.textContent).not.toContain('Usuarios');
+    expect(menu.textContent).not.toContain('Administración');
+  });
 });

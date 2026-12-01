@@ -39,7 +39,7 @@ public class JWTFilter extends OncePerRequestFilter{
                     List.of(new SimpleGrantedAuthority("ROLE_".concat(rol))));
                 SecurityContextHolder.getContext().setAuthentication(autenticado);
 
-            }catch (JwtException ex){
+            }catch (JwtException | IllegalArgumentException ex){
                 // Token invalido o expirado: sigue sin autenticar y Security responde 401
                 SecurityContextHolder.clearContext();
             }

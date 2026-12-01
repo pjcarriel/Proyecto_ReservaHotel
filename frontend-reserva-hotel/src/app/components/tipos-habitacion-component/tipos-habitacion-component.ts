@@ -17,6 +17,8 @@ import { PageHeaderComponent } from '../../layout/page-header/page-header';
 import { IconComponent } from '../../layout/icon/icon';
 import { TipoHabitacionRequest, TipoHabitacionResponse } from '../../models/tipo-habitacion';
 import { TipoHabitacionService } from '../../services/tipo-habitacion-service';
+import { LoginService } from '../../services/login-service';
+import { Rol } from '../../models/rol';
 
 const textoNoVacio: ValidatorFn = (control) =>
   typeof control.value === 'string' && !control.value.trim() ? { blanco: true } : null;
@@ -33,6 +35,7 @@ const numeroEntero: ValidatorFn = (control) =>
 })
 export class TiposHabitacionComponent implements OnInit {
   private readonly service = inject(TipoHabitacionService);
+  private readonly loginService = inject(LoginService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly fb = inject(FormBuilder).nonNullable;
   private readonly editor = viewChild.required<ElementRef<HTMLDialogElement>>('editor');
@@ -50,6 +53,7 @@ export class TiposHabitacionComponent implements OnInit {
   readonly errorFormulario = signal<string | null>(null);
   readonly errorEliminacion = signal<string | null>(null);
   readonly mensajeExito = signal<string | null>(null);
+  readonly puedeEliminar = computed(() => this.loginService.isRole([Rol.ADMIN]));
 
   readonly ocupado = computed(
     () =>
@@ -184,7 +188,7 @@ export class TiposHabitacionComponent implements OnInit {
   }
 
   solicitarEliminar(tipo: TipoHabitacionResponse): void {
-    if (this.ocupado()) return;
+    if (!this.puedeEliminar() || this.ocupado()) return;
     this.tipoAEliminar.set(tipo);
     this.errorEliminacion.set(null);
     this.mensajeExito.set(null);
@@ -193,7 +197,7 @@ export class TiposHabitacionComponent implements OnInit {
 
   confirmarEliminar(): void {
     const tipo = this.tipoAEliminar();
-    if (!tipo || this.eliminando()) return;
+    if (!this.puedeEliminar() || !tipo || this.eliminando()) return;
     this.eliminando.set(true);
     this.errorEliminacion.set(null);
     this.service

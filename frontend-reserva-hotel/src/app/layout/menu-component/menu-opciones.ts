@@ -37,14 +37,14 @@ export const SECCIONES_MENU: SeccionMenu[] = [
   {
     titulo: 'Hotel',
     opciones: [
-      { texto: 'Habitaciones', descripcion: 'Habitaciones y su estado', icono: 'habitaciones', ruta: '/habitaciones', roles: TODOS, listo: false },
+      { texto: 'Habitaciones', descripcion: 'Habitaciones y su estado', icono: 'habitaciones', ruta: '/habitaciones', roles: TODOS, listo: true },
       { texto: 'Tipos de habitación', descripcion: 'Categorías y capacidad', icono: 'tipos', ruta: '/tipos-habitacion', roles: TODOS, listo: true },
     ],
   },
   {
     titulo: 'Administración',
     opciones: [
-      { texto: 'Usuarios', descripcion: 'Cuentas y roles del sistema', icono: 'usuarios', ruta: '/usuarios', roles: SOLO_ADMIN, listo: false },
+      { texto: 'Usuarios', descripcion: 'Cuentas y roles del sistema', icono: 'usuarios', ruta: '/usuarios', roles: SOLO_ADMIN, listo: true },
     ],
   },
 ];
