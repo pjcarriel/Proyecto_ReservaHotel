@@ -10,7 +10,7 @@
     </a>
 
     <nav aria-label="Menú principal">
-      @for (seccion of secciones; track $index) {
+      @for (seccion of secciones(); track seccion.titulo) {
         @if (seccion.titulo) {
           <p class="titulo-seccion">{{ seccion.titulo }}</p>
         }
