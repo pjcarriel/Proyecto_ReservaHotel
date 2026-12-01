@@ -14,3 +14,6 @@ export interface HabitacionResponse extends HabitacionRequest {
   creado: string;
   modificado: string;
 }
+
+// Alias usado por la pantalla de Reservas
+export type Habitacion = HabitacionResponse;
