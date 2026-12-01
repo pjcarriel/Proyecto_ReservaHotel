@@ -4,6 +4,7 @@ import { RouterLink } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { finalize } from 'rxjs';
 import { DashboardService } from '../../services/dashboard-service';
+import { LoginService } from '../../services/login-service';
 import { IconComponent } from '../../layout/icon/icon';
 import { OpcionMenu, SECCIONES_MENU } from '../../layout/menu-component/menu-opciones';
 
@@ -35,6 +36,7 @@ const opcion = (ruta: string): OpcionMenu | undefined => OPCIONES.find(o => o.ru
 })
 export class DashboardComponent {
   private readonly dashboardService = inject(DashboardService);
+  private readonly loginService = inject(LoginService);
 
   readonly saludo = DashboardComponent.saludoSegunHora(new Date().getHours());
 
@@ -81,8 +83,9 @@ export class DashboardComponent {
   readonly circunferencia = 2 * Math.PI * 52;
   arco = computed(() => (this.circunferencia * (this.ocupacion() ?? 0)) / 100);
 
-  // Accesos rápidos: todas las opciones del menú menos Inicio
-  readonly accesos = OPCIONES.filter(o => o.ruta !== '/');
+  // Accesos rápidos: las opciones del menú que el rol puede usar, menos Inicio
+  readonly accesos = computed(() =>
+    OPCIONES.filter(o => o.ruta !== '/' && this.loginService.isRole(o.roles)));
 
   private static saludoSegunHora(hora: number): string {
     if (hora < 12) return 'Buenos días';

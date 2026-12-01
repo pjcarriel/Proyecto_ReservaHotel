@@ -133,7 +133,7 @@
 <section>
   <h2 class="titulo-bloque">Accesos rápidos</h2>
   <div class="accesos">
-    @for (op of accesos; track op.ruta) {
+    @for (op of accesos(); track op.ruta) {
       @if (op.listo) {
         <a class="tarjeta acceso" [routerLink]="op.ruta">
           <span class="acceso-icono"><app-icon [nombre]="op.icono" /></span>
