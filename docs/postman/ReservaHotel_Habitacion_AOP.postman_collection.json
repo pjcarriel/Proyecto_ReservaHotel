@@ -1,11 +1,18 @@
 {
   "info": {
     "name": "Reserva Hotel - CRUD Habitacion",
-    "description": "Prueba el CRUD de Habitacion, sus validaciones, cambio de tipo, numero unico y bloqueo de eliminacion de tipos con habitaciones. Ejecutar completa en orden. Los nombres e ids se generan automaticamente y se eliminan solo los datos propios de la prueba. Las operaciones de modificacion producen registros de AuditoriaAspect; las consultas de tipos producen mediciones de TimeAspect en los logs del backend.",
+    "description": "Prueba el CRUD de Habitacion, sus validaciones, cambio de tipo, numero unico y bloqueo de eliminacion de tipos con habitaciones. Ejecutar completa en orden. Los nombres e ids se generan automaticamente y se eliminan solo los datos propios de la prueba. Las operaciones de modificacion producen registros de AuditoriaAspect; las consultas de tipos producen mediciones de TimeAspect en los logs del backend.\nAutenticación: configura adminUsername y adminPassword en un entorno local. Requiere rol ADMIN. Los tokens se conservan solo durante la ejecución.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "auth": {
-    "type": "noauth"
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{tokenAdmin}}",
+        "type": "string"
+      }
+    ]
   },
   "variable": [
     {
@@ -80,6 +87,52 @@
     }
   ],
   "item": [
+    {
+      "name": "00 - Autenticación",
+      "item": [
+        {
+          "name": "00 - Login ADMIN",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "url": "{{baseUrl}}/api/v1/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{adminUsername}}\",\n  \"password\": \"{{adminPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Login ADMIN', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const r = pm.response.json().result;",
+                  "  pm.expect(r.rol).to.eql('ADMIN');",
+                  "  pm.variables.set('tokenAdmin', r.token);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
     {
       "name": "01 - Preparar y consultar",
       "item": [

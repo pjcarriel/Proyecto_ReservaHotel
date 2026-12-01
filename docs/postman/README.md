@@ -1,49 +1,132 @@
-# Pruebas de tipos de habitación, habitaciones y AOP
+# Colecciones de Postman — Reserva Hotel
 
-La colección `ReservaHotel_TipoHabitacion.postman_collection.json` prueba los cinco
-endpoints del CRUD, la unicidad del nombre, las validaciones y los registros inexistentes.
+La colección final `ReservaHotel_Final.postman_collection.json` corresponde a la
+actividad #32 y cubre los **27 endpoints** implementados en el backend sincronizado
+desde `main` (`b31f6cd`). Contiene 89 solicitudes ordenadas, con autenticación,
+comprobaciones para ADMIN y RECEPCIONISTA, CRUD, validaciones y reservas.
 Las respuestas siguen `ActionResponse { message, result }`.
 
-La colección `ReservaHotel_Habitacion_AOP.postman_collection.json` prueba los cinco
-endpoints de habitaciones, la relación con su tipo, los números únicos, los precios,
-los pisos y el bloqueo de eliminación de tipos que tienen habitaciones. Cada colección
-prepara sus propios datos y puede ejecutarse de manera independiente.
+También se mantienen las colecciones específicas de TipoHabitacion, Habitacion/AOP
+y Usuario/Login. Se actualizaron para iniciar sesión como ADMIN y funcionar con
+las restricciones de seguridad. Configuran el token durante la ejecución; no
+incluyen contraseñas reales.
 
-## Iniciar el backend
+## Preparar el entorno
 
-Requisitos: Java 21 y MySQL en ejecución. Desde `Backend_ReservasHotel`, configura
-tu conexión usando las variables `DB_PORT`, `DB_USERNAME`, `DB_PASSWORD` o el archivo
-ignorado `application-local.properties`, siguiendo `application-local.properties.example`.
+Requisitos: Java 21, MySQL y un usuario ADMIN en una base de pruebas. En una base
+vacía se crea el administrador definido en `UsuarioInicial.java`.
+Desde `Backend_ReservasHotel`, configura la conexión con las variables `DB_URL`,
+`DB_PORT`, `DB_USERNAME`, `DB_PASSWORD` o el archivo ignorado
+`application-local.properties`, siguiendo el ejemplo compartido.
 
 ```powershell
 .\mvnw.cmd spring-boot:run
 ```
 
-La configuración compartida crea la base y las tablas automáticamente. La seguridad
-actual permite probar estas rutas sin token.
+La colección crea datos ficticios con nombres únicos. Ejecuta las pruebas sobre
+una base independiente de los datos habituales del hotel.
 
-## Importar y ejecutar en Postman
+## Importar en Postman
 
-1. Selecciona **Import** e importa la colección de tipos o la de habitaciones.
-2. En las variables de la colección, configura `baseUrl` con el servidor, por ejemplo
-   `http://localhost:8080`, sin añadir `/api/v1`.
-3. Ejecuta la colección completa con **Run collection**, respetando el orden de las carpetas.
+1. Importa `ReservaHotel_Final.postman_collection.json`.
+2. Importa `ReservaHotel_Local.postman_environment.example.json`.
+3. Selecciona el entorno y completa localmente `adminUsername` y `adminPassword`.
+   `baseUrl` es la dirección del servidor sin `/api/v1`, por ejemplo
+   `http://localhost:8080`.
+4. Ejecuta la colección completa con **Run collection**, respetando el orden.
+   El login guarda los JWT y los ids como variables locales de esa ejecución.
+5. Revisa los resultados de las pruebas. La colección crea su propio recepcionista
+   y genera contraseñas de prueba; no necesitas conocer la contraseña de otro usuario.
 
-La primera solicitud genera nombres únicos y guarda los identificadores automáticamente.
-Las últimas solicitudes eliminan únicamente los registros creados por esa colección.
-Si ejecutas solicitudes individuales, primero debes ejecutar sus solicitudes de preparación.
+El ejemplo de entorno se publica con las credenciales vacías. Conserva los valores
+reales en Postman o en un archivo local ignorado. Las peticiones sueltas que usan
+ids o tokens requieren preparar antes esos valores; la ejecución completa los
+resuelve automáticamente.
 
-## Endpoints de tipos de habitación
+## Ejecutar con Newman
+
+Desde la raíz del repositorio, copia el entorno a una ubicación ignorada y completa
+sus credenciales locales:
+
+```powershell
+New-Item -ItemType Directory -Force frontend-reserva-hotel/.angular | Out-Null
+Copy-Item -LiteralPath docs/postman/ReservaHotel_Local.postman_environment.example.json -Destination frontend-reserva-hotel/.angular/ReservaHotel_Local.postman_environment.json
+```
+
+Luego ejecuta:
+
+```powershell
+npx.cmd --yes newman run docs/postman/ReservaHotel_Final.postman_collection.json -e frontend-reserva-hotel/.angular/ReservaHotel_Local.postman_environment.json
+```
+
+Para cambiar de servidor añade `--env-var baseUrl=http://localhost:8081`.
+Las colecciones específicas usan el mismo entorno:
+
+```powershell
+npx.cmd --yes newman run docs/postman/ReservaHotel_TipoHabitacion.postman_collection.json -e frontend-reserva-hotel/.angular/ReservaHotel_Local.postman_environment.json
+npx.cmd --yes newman run docs/postman/ReservaHotel_Habitacion_AOP.postman_collection.json -e frontend-reserva-hotel/.angular/ReservaHotel_Local.postman_environment.json
+npx.cmd --yes newman run docs/postman/ReservaHotel_Usuario_Login.postman_collection.json -e frontend-reserva-hotel/.angular/ReservaHotel_Local.postman_environment.json
+```
+
+## Permisos comprobados — actividad #28
+
+| Operación | ADMIN | RECEPCIONISTA |
+| --- | --- | --- |
+| Login y GET health | Público | Público |
+| Consultar, crear y editar tipos | Sí | Sí |
+| Eliminar tipos | Sí | No: 403 |
+| Consultar, crear y editar habitaciones | Sí | Sí |
+| Eliminar habitaciones | Sí | No: 403 |
+| Usuarios: todas las operaciones | Sí | No: 403 |
+| Huéspedes y reservas | Sí | Sí |
+
+Las rutas del negocio requieren JWT. Sin token, con token inválido o expirado
+devuelven 401. Las peticiones CORS previas de Angular funcionan sin token.
+En Tipos y Habitaciones, “Eliminar” se muestra solo a ADMIN; el backend aplica
+la restricción incluso si se envía DELETE directamente.
+
+## Inventario de endpoints
+
+Se contrastaron los controladores Java con la colección: 27 combinaciones de
+método y ruta cubiertas. Los parámetros de búsqueda no crean endpoints adicionales.
 
 | Método | Ruta | Resultado correcto |
 | --- | --- | --- |
+| GET | `/api/v1/health` | 200, estado público |
+| POST | `/api/v1/auth/login` | 200, JWT y rol |
+| GET | `/api/v1/usuario` | 200, listado sin passwords |
+| GET | `/api/v1/usuario/{id}` | 200, usuario |
+| POST | `/api/v1/usuario` | 201, creado |
+| PUT | `/api/v1/usuario/{id}` | 200, actualizado |
+| PATCH | `/api/v1/usuario/{id}` | 200, activar/desactivar |
+| DELETE | `/api/v1/usuario/{id}` | 200, eliminado |
 | GET | `/api/v1/tipo-habitacion` | 200, listado |
-| GET | `/api/v1/tipo-habitacion/{id}` | 200, tipo encontrado |
-| POST | `/api/v1/tipo-habitacion` | 201, tipo creado |
-| PUT | `/api/v1/tipo-habitacion/{id}` | 200, tipo actualizado |
-| DELETE | `/api/v1/tipo-habitacion/{id}` | 200, confirmación |
+| GET | `/api/v1/tipo-habitacion/{id}` | 200, tipo |
+| POST | `/api/v1/tipo-habitacion` | 201, creado |
+| PUT | `/api/v1/tipo-habitacion/{id}` | 200, actualizado |
+| DELETE | `/api/v1/tipo-habitacion/{id}` | 200, eliminado |
+| GET | `/api/v1/habitacion` | 200, listado con tipo |
+| GET | `/api/v1/habitacion/{id}` | 200, habitación |
+| POST | `/api/v1/habitacion` | 201, creada |
+| PUT | `/api/v1/habitacion/{id}` | 200, actualizada |
+| DELETE | `/api/v1/habitacion/{id}` | 200, eliminada |
+| GET | `/api/v1/huesped` | 200, listado |
+| GET | `/api/v1/huesped/{id}` | 200, huésped |
+| POST | `/api/v1/huesped` | 201, creado |
+| PUT | `/api/v1/huesped/{id}` | 200, actualizado |
+| DELETE | `/api/v1/huesped/{id}` | 200, eliminado |
+| GET | `/api/v1/reserva` | 200, listado; admite `?huespedId={id}` |
+| GET | `/api/v1/reserva/{id}` | 200, reserva con detalle |
+| POST | `/api/v1/reserva` | 201, creada con totales |
+| PATCH | `/api/v1/reserva/{id}/cancelar` | 200, cancelada |
 
-Ejemplo del cuerpo de POST y PUT:
+Los datos inválidos devuelven 400; un recurso inexistente devuelve 404; los
+duplicados y reglas de negocio devuelven 409. En las operaciones protegidas,
+la autenticación y el rol se comprueban antes de procesar el recurso.
+
+## Contratos de Tipos y Habitaciones
+
+POST y PUT de tipos:
 
 ```json
 {
@@ -53,26 +136,11 @@ Ejemplo del cuerpo de POST y PUT:
 }
 ```
 
-El nombre es obligatorio, admite hasta 60 caracteres y se almacena sin espacios externos.
-La unicidad ignora mayúsculas y excluye el propio registro al actualizar. La descripción
-es obligatoria y admite entre 15 y 200 caracteres. El formulario de Angular deberá usar
-estos mismos límites. La colección verifica el rechazo de 14 caracteres y la aceptación de 15.
-La capacidad es obligatoria y debe ser mayor a cero.
+Nombre obligatorio, hasta 60 caracteres y único sin distinguir mayúsculas.
+Descripción entre 15 y 200 caracteres; capacidad mayor que cero.
+No se elimina un tipo que tenga habitaciones.
 
-Los datos inválidos devuelven 400; un id inexistente devuelve 404; un nombre duplicado
-devuelve 409. La base de datos también tiene una restricción UNIQUE para el nombre.
-
-## Endpoints de habitaciones
-
-| Método | Ruta | Resultado correcto |
-| --- | --- | --- |
-| GET | `/api/v1/habitacion` | 200, listado con los datos del tipo |
-| GET | `/api/v1/habitacion/{id}` | 200, habitación encontrada |
-| POST | `/api/v1/habitacion` | 201, habitación creada |
-| PUT | `/api/v1/habitacion/{id}` | 200, habitación actualizada |
-| DELETE | `/api/v1/habitacion/{id}` | 200, confirmación |
-
-Cuerpo de POST y PUT; usa el id de un tipo existente en `tipoHabitacionId`:
+POST y PUT de habitaciones; usa un id real en `tipoHabitacionId`:
 
 ```json
 {
@@ -84,75 +152,63 @@ Cuerpo de POST y PUT; usa el id de un tipo existente en `tipoHabitacionId`:
 }
 ```
 
-El número es obligatorio, admite hasta 20 caracteres y es único sin distinguir
-mayúsculas; se recortan sus espacios externos y se excluye el propio id al actualizar.
-El piso es obligatorio y debe ser mayor o igual a cero; cero representa la planta baja.
-El precio es obligatorio, admite hasta 8 enteros y 2 decimales y debe ser al menos 0.01.
-El estado es obligatorio y admite `DISPONIBLE` o `MANTENIMIENTO`.
+Número obligatorio y único, de hasta 20 caracteres. Piso obligatorio no negativo:
+0 es planta baja. Precio por noche de al menos 0.01, hasta 8 enteros y 2 decimales.
+Estado `DISPONIBLE` o `MANTENIMIENTO`. El tipo debe existir.
+La respuesta incluye nombre e id del tipo y fechas de auditoría.
 
-El id del tipo debe ser positivo y debe existir. Un tipo inexistente o una habitación
-inexistente devuelve 404; un número duplicado devuelve 409. Los datos inválidos devuelven
-400. La respuesta incluye `tipoHabitacionId`, `tipoHabitacionNombre` y las fechas de auditoría.
+El precio pertenece a cada habitación. “Disponible” es el estado operativo;
+reservas verifica también que las fechas no se crucen.
 
-La relación JPA es `@ManyToOne` con clave foránea. El servicio impide eliminar tipos
-que tengan habitaciones y devuelve 409; MySQL también protege esa relación. Después
-de cambiar las habitaciones a otro tipo o eliminarlas, se puede eliminar el tipo original.
+## Reservas y datos de prueba
 
-## Ejecutar la colección desde consola
+La colección genera fechas futuras. Comprueba tres noches a 60.50: subtotal
+181.50, IVA del proyecto 27.23 y total 208.73. También verifica fechas contiguas,
+rechazo de cruces y mantenimiento, cancelación y nueva reserva en fechas liberadas.
 
-Con Node.js instalado y el backend iniciado, desde la raíz del repositorio:
+Al terminar elimina únicamente sus usuarios y registros sin historial. Las
+reservas creadas quedan canceladas y conservan la habitación A, su tipo A y el
+huésped A: no existe un endpoint DELETE de reservas y las claves foráneas protegen
+ese historial. La última petición informa sus ids y el sufijo de la ejecución.
+Las colecciones específicas de Tipos, Habitaciones y Usuario limpian sus propios
+registros al finalizar.
 
-```powershell
-npx.cmd --yes newman run docs/postman/ReservaHotel_TipoHabitacion.postman_collection.json
-npx.cmd --yes newman run docs/postman/ReservaHotel_Habitacion_AOP.postman_collection.json
-```
+## Aspectos AOP
 
-Para usar otro servidor:
-
-```powershell
-npx.cmd --yes newman run docs/postman/ReservaHotel_TipoHabitacion.postman_collection.json --env-var baseUrl=http://localhost:8081
-```
-
-## Precio por noche y aspectos AOP
-
-Según la tabla de entidades del plan, `precioNoche` pertenece a `Habitacion`. El modelo de
-dominio implementado usa `BigDecimal`, exige un precio positivo y permite los estados
-`DISPONIBLE` y `MANTENIMIENTO`. También incluye número, piso, tipo y fechas de auditoría.
-El piso debe ser mayor o igual a cero: el cero representa la planta baja. Esta validación
-se aplica tanto al crear como al actualizar una habitación.
-
-`TimeAspect` mide todos los métodos públicos de `TipoHabitacionService`, incluso si
-terminan con una excepción. La duración se registra en milisegundos en el log del backend.
-
-`AuditoriaAspect` registra únicamente `crear`, `actualizar` y `eliminar` de
-`HabitacionService`: usuario, operación, id y estado `EXITO` o `ERROR`. Las consultas
-no se registran como modificaciones. El éxito se registra después de que termine la
-transacción; los errores conservan su excepción original. Mientras no se use una sesión
-autenticada, el usuario del registro es `anonimo`. La fecha la añade el formato del log.
-
-Ejemplos de los mensajes que aparecerán en la consola del backend:
+`TimeAspect` registra la duración de los métodos públicos de `TipoHabitacionService`,
+incluidas las operaciones que fallan. `AuditoriaAspect` registra crear, actualizar y
+eliminar habitaciones, con usuario autenticado, operación, id y estado EXITO/ERROR.
+La fecha la incorpora el log. El éxito se registra después de la transacción.
 
 ```text
 Tiempo TipoHabitacionService.listar: 3 ms
-Auditoria habitacion: usuario=anonimo operacion=crear habitacionId=7 estado=EXITO
+Auditoria habitacion: usuario=admin operacion=crear habitacionId=7 estado=EXITO
 ```
 
-La dependencia `spring-boot-starter-aspectj` activa el soporte AOP. Las pruebas de los
-aspectos comprueban el alcance de los métodos, el resultado devuelto y la propagación de errores.
+## Errores registrados y correcciones
 
-## Verificación realizada
+| Issue | Error reproducido | Corrección y regresión |
+| --- | --- | --- |
+| [#56](https://github.com/pjcarriel/Proyecto_ReservaHotel/issues/56) | Sin token se consultaba el negocio y RECEPCIONISTA eliminaba tipos/habitaciones | Reglas de SecurityConfig; respuestas 401/403 y CRUD permitido para ambos roles |
+| [#57](https://github.com/pjcarriel/Proyecto_ReservaHotel/issues/57) | Las dos tablas ofrecían eliminar al recepcionista | Visibilidad y manejadores limitados a ADMIN; pruebas de componentes y Chrome |
+| [#58](https://github.com/pjcarriel/Proyecto_ReservaHotel/issues/58) | Bearer vacío lanzaba IllegalArgumentException | Se trata como token inválido y responde 401; prueba HTTP con JWT |
 
-El 22 de noviembre de 2026 se verificó `mvnw.cmd package` con 43 pruebas Java
-sin errores, incluidas pruebas de persistencia y de clave foránea en MySQL.
+## Verificación del 28 de noviembre de 2026
 
-Las colecciones se ejecutaron con Newman contra una base temporal independiente:
+- Backend: `mvnw.cmd package`, 105 pruebas Java correctas, incluidas 32 de seguridad.
+- Frontend: compilación de producción y 68 pruebas Angular correctas.
+- Chrome: 14 comprobaciones con login real ADMIN/RECEPCIONISTA y 32 peticiones
+  del navegador a Tipos/Habitaciones, sin errores JavaScript.
+- Cobertura: los 27 endpoints de los controladores están incluidos en la colección final.
 
 | Colección | Solicitudes | Comprobaciones | Fallos |
 | --- | --- | --- | --- |
-| TipoHabitacion | 26 | 70 | 0 |
-| Habitacion | 37 | 95 | 0 |
-| Total | 63 | 165 | 0 |
+| Final | 89 | 195 | 0 |
+| TipoHabitacion | 27 | 72 | 0 |
+| Habitacion/AOP | 38 | 97 | 0 |
+| Usuario/Login | 13 | 13 | 0 |
+| Total | 167 | 377 | 0 |
 
-Se contrastaron también los logs reales con las peticiones HTTP: 5 auditorías exitosas,
-7 auditorías de error y 21 mediciones de tiempo. Las colecciones eliminaron sus datos
-y se retiró la base temporal de pruebas.
+Se utilizó una base MySQL temporal independiente y usuarios ficticios. La base
+temporal y los servidores usados para comprobar las pantallas se retiraron al
+terminar; la configuración personal de MySQL se conserva fuera de los commits.

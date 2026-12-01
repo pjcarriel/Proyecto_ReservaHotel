@@ -3,6 +3,7 @@ import { of, Subject, throwError } from 'rxjs';
 import { TipoHabitacionService } from '../../services/tipo-habitacion-service';
 import { TipoHabitacionRequest, TipoHabitacionResponse } from '../../models/tipo-habitacion';
 import { TiposHabitacionComponent } from './tipos-habitacion-component';
+import { LoginService } from '../../services/login-service';
 
 const tipo: TipoHabitacionResponse = {
   id: 1,
@@ -27,12 +28,17 @@ describe('TiposHabitacionComponent', () => {
   let fixture: ComponentFixture<TiposHabitacionComponent>;
   let component: TiposHabitacionComponent;
   let service: ReturnType<typeof servicioSimulado>;
+  let login: { isRole: ReturnType<typeof vi.fn> };
 
   beforeEach(async () => {
     service = servicioSimulado();
+    login = { isRole: vi.fn(() => true) };
     await TestBed.configureTestingModule({
       imports: [TiposHabitacionComponent],
-      providers: [{ provide: TipoHabitacionService, useValue: service }],
+      providers: [
+        { provide: TipoHabitacionService, useValue: service },
+        { provide: LoginService, useValue: login },
+      ],
     }).compileComponents();
     fixture = TestBed.createComponent(TiposHabitacionComponent);
     component = fixture.componentInstance;
@@ -47,6 +53,30 @@ describe('TiposHabitacionComponent', () => {
       dialog.close = () => dialog.removeAttribute('open');
     }
   }
+
+  it('el recepcionista puede crear y editar, pero no ve ni ejecuta eliminar', () => {
+    login.isRole.mockReturnValue(false);
+    iniciar();
+    expect(
+      (fixture.nativeElement as HTMLElement).querySelectorAll('tbody .accion-peligro'),
+    ).toHaveLength(0);
+    expect(
+      (fixture.nativeElement as HTMLElement).querySelector('tbody .btn-secundario'),
+    ).toBeTruthy();
+    component.solicitarEliminar(tipo);
+    component.tipoAEliminar.set(tipo);
+    component.confirmarEliminar();
+    expect(service.eliminar).not.toHaveBeenCalled();
+    component.nuevo();
+    expect((fixture.nativeElement as HTMLElement).querySelector('dialog[open]')).toBeTruthy();
+  });
+
+  it('el administrador ve la acción de eliminar en la tabla', () => {
+    iniciar();
+    expect(
+      (fixture.nativeElement as HTMLElement).querySelectorAll('tbody .accion-peligro'),
+    ).toHaveLength(1);
+  });
 
   function datosValidos(): void {
     component.formulario.setValue({

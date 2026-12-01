@@ -134,15 +134,17 @@
                   >
                     {{ cargandoEdicion() === tipo.id ? 'Abriendo…' : 'Editar' }}
                   </button>
-                  <button
-                    type="button"
-                    class="btn accion accion-peligro"
-                    [attr.aria-label]="'Eliminar ' + tipo.nombre"
-                    [disabled]="ocupado()"
-                    (click)="solicitarEliminar(tipo)"
-                  >
-                    Eliminar
-                  </button>
+                  @if (puedeEliminar()) {
+                    <button
+                      type="button"
+                      class="btn accion accion-peligro"
+                      [attr.aria-label]="'Eliminar ' + tipo.nombre"
+                      [disabled]="ocupado()"
+                      (click)="solicitarEliminar(tipo)"
+                    >
+                      Eliminar
+                    </button>
+                  }
                 </div>
               </td>
             </tr>
