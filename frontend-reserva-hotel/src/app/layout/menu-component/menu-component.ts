@@ -30,8 +30,16 @@ export class MenuComponent {
   readonly rolTexto = computed(() =>
     this.usuario()?.rol === Rol.ADMIN ? 'Administrador' : 'Recepcionista');
 
-  // TODO (tarea #27): filtrar por el rol del usuario con loginService.isRole(op.roles)
-  readonly secciones = SECCIONES_MENU;
+  // Solo las opciones que el rol del usuario puede usar; se ocultan las secciones que quedan vacías
+  readonly secciones = computed(() => {
+    this.usuario(); // se vuelve a calcular cuando cambia la sesión
+    return SECCIONES_MENU
+      .map(seccion => ({
+        ...seccion,
+        opciones: seccion.opciones.filter(op => this.loginService.isRole(op.roles)),
+      }))
+      .filter(seccion => seccion.opciones.length > 0);
+  });
 
   menuAbierto = signal(false);                       // cajón en celular
   colapsado = signal(MenuComponent.leerColapsado()); // solo íconos en escritorio
@@ -52,7 +60,7 @@ export class MenuComponent {
   // Sección y opción de la pantalla actual, para la ruta de navegación de la barra superior
   actual = computed(() => {
     const ruta = this.url().split(/[?#]/)[0] || '/';
-    for (const seccion of this.secciones) {
+    for (const seccion of this.secciones()) {
       const opcion = seccion.opciones.find(o => o.ruta === ruta);
       if (opcion) return { seccion: seccion.titulo, opcion };
     }
