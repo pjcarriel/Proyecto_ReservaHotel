@@ -91,7 +91,9 @@
               <td>
                 <div class="acciones-fila">
                   <button type="button" class="btn btn-secundario accion" [disabled]="ocupado()"
-                          [attr.aria-label]="'Editar ' + u.username" (click)="editar(u)">Editar</button>
+                          [attr.aria-label]="'Editar ' + u.username" (click)="editar(u)">
+                    {{ cargandoEdicion() === u.id ? 'Abriendo…' : 'Editar' }}
+                  </button>
                   <button type="button" class="btn accion"
                           [class.accion-peligro]="u.activo" [class.accion-exito]="!u.activo"
                           [disabled]="ocupado() || esUsuarioActual(u)"
@@ -100,6 +102,11 @@
                           (click)="cambiarEstado(u)">
                     @if (cambiandoEstado() === u.id) { Guardando… } @else { {{ u.activo ? 'Desactivar' : 'Activar' }} }
                   </button>
+                  <button type="button" class="btn accion accion-peligro"
+                          [disabled]="ocupado() || esUsuarioActual(u)"
+                          [attr.title]="esUsuarioActual(u) ? 'No puedes eliminar tu propia cuenta' : null"
+                          [attr.aria-label]="'Eliminar ' + u.username"
+                          (click)="solicitarEliminar(u)">Eliminar</button>
                 </div>
               </td>
             </tr>
@@ -174,4 +181,27 @@
       </button>
     </div>
   </form>
+</dialog>
+
+<!-- Confirmación para eliminar -->
+<dialog #confirmacion class="modal" aria-labelledby="titulo-eliminar" (cancel)="$event.preventDefault(); cerrarConfirmacion()">
+  <div class="modal-cabecera">
+    <div>
+      <p class="sobretitulo">Eliminar cuenta</p>
+      <h2 id="titulo-eliminar">¿Eliminar a «{{ usuarioAEliminar()?.username }}»?</h2>
+    </div>
+    <button type="button" class="cerrar" aria-label="Cerrar" (click)="cerrarConfirmacion()">×</button>
+  </div>
+  <div class="modal-cuerpo">
+    <p>Esta acción no se puede deshacer. Si solo quieres quitarle el acceso, usa <strong>Desactivar</strong>.</p>
+    @if (errorEliminacion()) {
+      <p class="mensaje mensaje-error" role="alert"><app-icon nombre="alerta" /> {{ errorEliminacion() }}</p>
+    }
+  </div>
+  <div class="modal-pie">
+    <button type="button" class="btn btn-secundario" (click)="cerrarConfirmacion()" [disabled]="eliminando()">Cancelar</button>
+    <button type="button" class="btn accion-peligro" (click)="confirmarEliminar()" [disabled]="eliminando()">
+      {{ eliminando() ? 'Eliminando…' : 'Eliminar' }}
+    </button>
+  </div>
 </dialog>

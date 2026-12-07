@@ -25,6 +25,14 @@
     </label>
 
     <div class="herramientas-derecha">
+      <select class="campo filtro-huesped" aria-label="Filtrar por huésped"
+              [value]="filtroHuesped()" (change)="cambiarFiltroHuesped($any($event.target).value)">
+        <option value="0">Todos los huéspedes</option>
+        @for (h of huespedesFiltro(); track h.id) {
+          <option [value]="h.id">{{ h.nombres }} {{ h.apellidos }}</option>
+        }
+      </select>
+
       <div class="segmentos" role="group" aria-label="Filtrar por estado">
         <button type="button" [attr.aria-pressed]="filtroEstado() === 'TODAS'" (click)="filtroEstado.set('TODAS')">
           Todas
@@ -310,6 +318,12 @@
       </header>
 
       <div class="modal-cuerpo">
+        @if (cargandoDetalle()) {
+          <p class="detalle-estado" role="status">Actualizando datos de la reserva…</p>
+        }
+        @if (errorDetalle()) {
+          <p class="detalle-estado detalle-error" role="alert">{{ errorDetalle() }}</p>
+        }
         <div class="resumen-grid">
           <div>
             <span class="resumen-etiq">Entrada</span>
