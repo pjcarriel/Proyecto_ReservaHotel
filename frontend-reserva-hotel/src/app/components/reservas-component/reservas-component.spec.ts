@@ -103,13 +103,18 @@ describe('ReservasComponent', () => {
 
   afterEach(() => http.verify());
 
-  it('carga y muestra las reservas con número, huésped, fechas, total y estado', () => {
+  // Crea la pantalla y responde las dos peticiones iniciales: reservas y huéspedes del filtro
+  function iniciar(reservas: Reserva[]) {
     const fixture = TestBed.createComponent(ReservasComponent);
     fixture.detectChanges();
-
-    http.expectOne(`${environment.apiURL}/reserva`)
-      .flush({ message: 'Registros encontrados: 2', result: listaInicial });
+    http.expectOne(`${environment.apiURL}/reserva`).flush({ message: 'ok', result: reservas });
+    http.expectOne(`${environment.apiURL}/huesped`).flush({ message: 'ok', result: mockHuespedes });
     fixture.detectChanges();
+    return fixture;
+  }
+
+  it('carga y muestra las reservas con número, huésped, fechas, total y estado', () => {
+    const fixture = iniciar(listaInicial);
 
     const filas = (fixture.nativeElement as HTMLElement).querySelectorAll('tbody tr');
     expect(filas.length).toBe(2);
@@ -120,12 +125,7 @@ describe('ReservasComponent', () => {
   });
 
   it('calcula noches, subtotal, IVA (15%) y total al crear una reserva y envía POST', () => {
-    const fixture = TestBed.createComponent(ReservasComponent);
-    fixture.detectChanges();
-
-    http.expectOne(`${environment.apiURL}/reserva`)
-      .flush({ message: 'ok', result: [] });
-    fixture.detectChanges();
+    const fixture = iniciar([]);
 
     const comp = fixture.componentInstance;
     comp.abrirModalCrear();
@@ -170,12 +170,7 @@ describe('ReservasComponent', () => {
   });
 
   it('cancela una reserva confirmada mediante PATCH', () => {
-    const fixture = TestBed.createComponent(ReservasComponent);
-    fixture.detectChanges();
-
-    http.expectOne(`${environment.apiURL}/reserva`)
-      .flush({ message: 'ok', result: listaInicial });
-    fixture.detectChanges();
+    const fixture = iniciar(listaInicial);
 
     const comp = fixture.componentInstance;
     comp.confirmarCancelar(listaInicial[0]);
@@ -191,5 +186,35 @@ describe('ReservasComponent', () => {
 
     expect(comp.reservas()[0].estado).toBe('CANCELADA');
     expect(comp.reservaACancelar()).toBeNull();
+  });
+
+  it('el filtro por huésped consulta GET /reserva?huespedId=', () => {
+    const fixture = iniciar(listaInicial);
+    const comp = fixture.componentInstance;
+
+    comp.cambiarFiltroHuesped('1');
+
+    const req = http.expectOne(r => r.url === `${environment.apiURL}/reserva` && r.params.get('huespedId') === '1');
+    req.flush({ message: 'ok', result: [listaInicial[0]] });
+    expect(comp.reservas().length).toBe(1);
+
+    comp.cambiarFiltroHuesped('0');
+    const todas = http.expectOne(`${environment.apiURL}/reserva`);
+    expect(todas.request.params.has('huespedId')).toBe(false);
+    todas.flush({ message: 'ok', result: listaInicial });
+  });
+
+  it('el detalle consulta GET /reserva/{id} y muestra los datos del backend', () => {
+    const fixture = iniciar(listaInicial);
+    const comp = fixture.componentInstance;
+
+    comp.verDetalle(listaInicial[0]);
+    expect(comp.cargandoDetalle()).toBe(true);
+
+    http.expectOne(`${environment.apiURL}/reserva/1`)
+      .flush({ message: 'Reserva encontrada', result: { ...listaInicial[0], estado: 'CANCELADA' } });
+
+    expect(comp.cargandoDetalle()).toBe(false);
+    expect(comp.reservaDetalle()?.estado).toBe('CANCELADA');
   });
 });

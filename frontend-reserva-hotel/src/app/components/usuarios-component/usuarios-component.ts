@@ -23,6 +23,7 @@ export class UsuariosComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
   private readonly fb = inject(FormBuilder).nonNullable;
   private readonly editor = viewChild.required<ElementRef<HTMLDialogElement>>('editor');
+  private readonly confirmacion = viewChild.required<ElementRef<HTMLDialogElement>>('confirmacion');
 
   readonly roles = [Rol.ADMIN, Rol.RECEPCIONISTA];
 
@@ -31,6 +32,10 @@ export class UsuariosComponent implements OnInit {
   readonly cargando = signal(false);
   readonly guardando = signal(false);
   readonly cambiandoEstado = signal<number | null>(null);
+  readonly cargandoEdicion = signal<number | null>(null);
+  readonly usuarioAEliminar = signal<Usuario | null>(null);
+  readonly eliminando = signal(false);
+  readonly errorEliminacion = signal<string | null>(null);
   readonly idEditando = signal<number | null>(null);
   readonly verPassword = signal(false);
   readonly errorListado = signal<string | null>(null);
@@ -40,7 +45,8 @@ export class UsuariosComponent implements OnInit {
   // Usuario que inició sesión: no se puede desactivar a sí mismo
   readonly usernameActual = computed(() => this.loginService.usuarioSession()?.username ?? null);
 
-  readonly ocupado = computed(() => this.cargando() || this.guardando() || this.cambiandoEstado() !== null);
+  readonly ocupado = computed(() => this.cargando() || this.guardando() || this.cambiandoEstado() !== null
+    || this.cargandoEdicion() !== null || this.eliminando());
 
   readonly usuariosFiltrados = computed(() => {
     const texto = this.busqueda().trim().toLocaleLowerCase('es');
@@ -87,12 +93,54 @@ export class UsuariosComponent implements OnInit {
     this.abrirFormulario();
   }
 
+  // Consulta el usuario actualizado (GET /usuario/{id}) antes de abrir el formulario
   editar(usuario: Usuario): void {
     if (this.ocupado()) return;
-    this.idEditando.set(usuario.id);
-    // El backend pide el password también al editar (se guarda encriptado otra vez)
-    this.formulario.reset({ username: usuario.username, password: '', rol: usuario.rol });
-    this.abrirFormulario();
+    this.cargandoEdicion.set(usuario.id);
+    this.errorListado.set(null);
+    this.service.buscar(usuario.id)
+      .pipe(takeUntilDestroyed(this.destroyRef), finalize(() => this.cargandoEdicion.set(null)))
+      .subscribe({
+        next: actual => {
+          this.idEditando.set(actual.id);
+          // El backend pide el password también al editar (se guarda encriptado otra vez)
+          this.formulario.reset({ username: actual.username, password: '', rol: actual.rol });
+          this.abrirFormulario();
+        },
+        error: (er: Error) => this.errorListado.set(er.message || 'No se pudo consultar el usuario.'),
+      });
+  }
+
+  solicitarEliminar(usuario: Usuario): void {
+    if (this.ocupado() || this.esUsuarioActual(usuario)) return;
+    this.usuarioAEliminar.set(usuario);
+    this.errorEliminacion.set(null);
+    this.mensajeExito.set(null);
+    this.confirmacion().nativeElement.showModal();
+  }
+
+  confirmarEliminar(): void {
+    const usuario = this.usuarioAEliminar();
+    if (!usuario || this.eliminando()) return;
+    this.eliminando.set(true);
+    this.errorEliminacion.set(null);
+    this.service.eliminar(usuario.id)
+      .pipe(takeUntilDestroyed(this.destroyRef), finalize(() => this.eliminando.set(false)))
+      .subscribe({
+        next: () => {
+          this.usuarios.update(lista => lista.filter(u => u.id !== usuario.id));
+          this.cerrarConfirmacion(true);
+          this.mensajeExito.set(`Usuario «${usuario.username}» eliminado.`);
+        },
+        error: (er: Error) => this.errorEliminacion.set(er.message || 'No se pudo eliminar el usuario.'),
+      });
+  }
+
+  cerrarConfirmacion(forzar = false): void {
+    if (this.eliminando() && !forzar) return;
+    this.confirmacion().nativeElement.close();
+    this.usuarioAEliminar.set(null);
+    this.errorEliminacion.set(null);
   }
 
   guardar(): void {

@@ -36,8 +36,14 @@ export class ReservasComponent implements OnInit {
   filtroEstado = signal<FiltroEstado>('TODAS');
   mensajeExito = signal<string | null>(null);
 
-  // Modal de detalle
+  // Filtro por huésped (se consulta al backend con ?huespedId=)
+  filtroHuesped = signal<number>(0);
+  huespedesFiltro = signal<Huesped[]>([]);
+
+  // Modal de detalle (se consulta GET /reserva/{id} al abrirlo)
   reservaDetalle = signal<Reserva | null>(null);
+  cargandoDetalle = signal<boolean>(false);
+  errorDetalle = signal<string | null>(null);
 
   // Modal de cancelación
   reservaACancelar = signal<Reserva | null>(null);
@@ -127,13 +133,23 @@ export class ReservasComponent implements OnInit {
 
   ngOnInit(): void {
     this.cargarReservas();
+    // Huéspedes para el filtro; si falla, el filtro solo muestra "Todos"
+    this.huespedService.listar().subscribe({
+      next: lista => this.huespedesFiltro.set(lista),
+      error: () => this.huespedesFiltro.set([]),
+    });
+  }
+
+  cambiarFiltroHuesped(valor: string): void {
+    this.filtroHuesped.set(Number(valor) || 0);
+    this.cargarReservas();
   }
 
   cargarReservas(): void {
     this.cargando.set(true);
     this.errorCarga.set(null);
 
-    this.reservaService.listar().subscribe({
+    this.reservaService.listar(this.filtroHuesped() || null).subscribe({
       next: lista => {
         this.reservas.set(lista);
         this.cargando.set(false);
@@ -248,11 +264,28 @@ export class ReservasComponent implements OnInit {
   }
 
   verDetalle(reserva: Reserva): void {
+    // Se muestra enseguida con los datos de la fila y se actualiza con los del backend
     this.reservaDetalle.set(reserva);
+    this.cargandoDetalle.set(true);
+    this.errorDetalle.set(null);
+
+    this.reservaService.buscarPorId(reserva.id).subscribe({
+      next: actual => {
+        if (this.reservaDetalle()?.id === actual.id) {
+          this.reservaDetalle.set(actual);
+        }
+        this.cargandoDetalle.set(false);
+      },
+      error: (err: Error) => {
+        this.errorDetalle.set(err.message);
+        this.cargandoDetalle.set(false);
+      },
+    });
   }
 
   cerrarDetalle(): void {
     this.reservaDetalle.set(null);
+    this.errorDetalle.set(null);
   }
 
   confirmarCancelar(reserva: Reserva): void {

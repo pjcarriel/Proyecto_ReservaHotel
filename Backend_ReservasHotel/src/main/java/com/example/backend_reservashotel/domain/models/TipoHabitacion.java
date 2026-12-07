@@ -5,6 +5,8 @@ import com.example.backend_reservashotel.domain.exception.DatoInvalidoException;
 import java.time.LocalDateTime;
 
 public class TipoHabitacion {
+    private static final int DESCRIPCION_MINIMA = 15;
+
     private Long id;
     private String nombre;
     private String descripcion;
@@ -24,21 +26,25 @@ public class TipoHabitacion {
 
     // El id y las fechas de auditoria se asignan al persistir.
     public static TipoHabitacion nuevo(String nombre, String descripcion, int capacidad) {
-        validarDatosBasicos(nombre, capacidad);
-        return new TipoHabitacion(null, nombre.trim(), descripcion, capacidad, null, null);
+        validarDatosBasicos(nombre, descripcion, capacidad);
+        return new TipoHabitacion(null, nombre.trim(), descripcion.trim(), capacidad, null, null);
     }
 
     // Actualiza solo los campos ingresados por el usuario.
     public void actualizar(String nombre, String descripcion, int capacidad) {
-        validarDatosBasicos(nombre, capacidad);
+        validarDatosBasicos(nombre, descripcion, capacidad);
         this.nombre = nombre.trim();
-        this.descripcion = descripcion;
+        this.descripcion = descripcion.trim();
         this.capacidad = capacidad;
     }
 
-    private static void validarDatosBasicos(String nombre, int capacidad) {
+    // Reglas del dominio: nombre obligatorio, descripción de al menos 15 caracteres y capacidad mayor a 0
+    private static void validarDatosBasicos(String nombre, String descripcion, int capacidad) {
         if (nombre == null || nombre.trim().isEmpty()) {
             throw new DatoInvalidoException("El nombre del tipo de habitación no puede estar vacío");
+        }
+        if (descripcion == null || descripcion.trim().length() < DESCRIPCION_MINIMA) {
+            throw new DatoInvalidoException("La descripción debe tener al menos " + DESCRIPCION_MINIMA + " caracteres");
         }
         if (capacidad <= 0) {
             throw new DatoInvalidoException("La capacidad debe ser mayor a 0");

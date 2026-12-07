@@ -111,4 +111,35 @@ describe('HuespedesComponent', () => {
     expect(comp.huespedes().length).toBe(1);
     expect(comp.modalAbierto()).toBe(false);
   });
+
+  it('editar consulta GET /huesped/{id} y llena el formulario con los datos del backend', () => {
+    const fixture = TestBed.createComponent(HuespedesComponent);
+    fixture.detectChanges();
+    http.expectOne(`${environment.apiURL}/huesped`).flush({ message: 'ok', result: listaInicial });
+    const comp = fixture.componentInstance;
+
+    comp.abrirEditar(listaInicial[0]);
+    expect(comp.modalAbierto()).toBe(false);
+
+    http.expectOne(`${environment.apiURL}/huesped/1`)
+      .flush({ message: 'Huésped encontrado', result: { ...listaInicial[0], email: 'nuevo@mail.com' } });
+
+    expect(comp.modalAbierto()).toBe(true);
+    expect(comp.editandoId()).toBe(1);
+    expect(comp.frmHuesped.controls.email.value).toBe('nuevo@mail.com');
+  });
+
+  it('si el huésped ya no existe muestra el error del backend', () => {
+    const fixture = TestBed.createComponent(HuespedesComponent);
+    fixture.detectChanges();
+    http.expectOne(`${environment.apiURL}/huesped`).flush({ message: 'ok', result: listaInicial });
+    const comp = fixture.componentInstance;
+
+    comp.abrirEditar(listaInicial[1]);
+    http.expectOne(`${environment.apiURL}/huesped/2`).flush(
+      { message: 'Huésped no existe', result: null }, { status: 404, statusText: 'Not Found' });
+
+    expect(comp.modalAbierto()).toBe(false);
+    expect(comp.errorEdicion()).toBeTruthy();
+  });
 });

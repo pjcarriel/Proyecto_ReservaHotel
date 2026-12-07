@@ -11,6 +11,13 @@
   </div>
 }
 
+@if (errorEdicion()) {
+  <div class="aviso-error" role="alert">
+    <span>{{ errorEdicion() }}</span>
+    <button type="button" class="cerrar-aviso" (click)="errorEdicion.set(null)" aria-label="Cerrar aviso">×</button>
+  </div>
+}
+
 <section class="tarjeta">
   <div class="herramientas">
     <label class="buscar">
@@ -99,8 +106,9 @@
               <td>{{ h.email }}</td>
               <td>{{ h.telefono || '—' }}</td>
               <td class="acciones-fila">
-                <button type="button" class="btn btn-secundario btn-sm" (click)="abrirEditar(h)">
-                  Editar
+                <button type="button" class="btn btn-secundario btn-sm" (click)="abrirEditar(h)"
+                        [disabled]="cargandoEdicion() !== null">
+                  {{ cargandoEdicion() === h.id ? 'Abriendo…' : 'Editar' }}
                 </button>
                 <button type="button" class="btn btn-peligro-suave btn-sm" (click)="confirmarEliminar(h)">
                   Eliminar

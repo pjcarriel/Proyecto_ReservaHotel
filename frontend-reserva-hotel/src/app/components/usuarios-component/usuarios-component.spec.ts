@@ -72,4 +72,40 @@ describe('UsuariosComponent', () => {
     expect(componente.formulario.invalid).toBe(true);
     TestBed.inject(HttpTestingController).expectNone(URL);
   });
+
+  it('editar consulta GET /usuario/{id} antes de abrir el formulario', async () => {
+    const fixture = await crear();
+    const componente = fixture.componentInstance;
+
+    componente.editar(LISTA[1] as never);
+    TestBed.inject(HttpTestingController).expectOne(`${URL}/2`)
+      .flush({ message: 'Usuario encontrado', result: { ...LISTA[1], rol: 'ADMIN' } });
+
+    expect(componente.idEditando()).toBe(2);
+    expect(componente.formulario.controls.rol.value).toBe('ADMIN');
+  });
+
+  it('eliminar pide confirmación, envía DELETE y quita la fila', async () => {
+    const fixture = await crear();
+    const html = fixture.nativeElement as HTMLElement;
+    html.querySelector<HTMLButtonElement>('button[aria-label="Eliminar recep1"]')!.click();
+    expect(fixture.componentInstance.usuarioAEliminar()?.username).toBe('recep1');
+
+    fixture.componentInstance.confirmarEliminar();
+    const req = TestBed.inject(HttpTestingController).expectOne(`${URL}/2`);
+    expect(req.request.method).toBe('DELETE');
+    req.flush({ message: 'Usuario eliminado correctamente', result: null });
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(html.querySelectorAll('tbody tr').length).toBe(1);
+  });
+
+  it('no deja eliminar la cuenta con la que se inició sesión', async () => {
+    const fixture = await crear();
+    const boton = (fixture.nativeElement as HTMLElement)
+      .querySelector<HTMLButtonElement>('button[aria-label="Eliminar admin"]')!;
+
+    expect(boton.disabled).toBe(true);
+  });
 });

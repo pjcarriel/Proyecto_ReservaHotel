@@ -25,6 +25,8 @@ export class HuespedesComponent implements OnInit {
   // Estado del modal de creación / edición
   modalAbierto = signal<boolean>(false);
   editandoId = signal<number | null>(null);
+  cargandoEdicion = signal<number | null>(null);
+  errorEdicion = signal<string | null>(null);
   guardando = signal<boolean>(false);
   errorFormulario = signal<string | null>(null);
 
@@ -89,17 +91,31 @@ export class HuespedesComponent implements OnInit {
     this.modalAbierto.set(true);
   }
 
+  // Consulta el huésped actualizado (GET /huesped/{id}) antes de abrir el formulario
   abrirEditar(huesped: Huesped): void {
-    this.editandoId.set(huesped.id);
-    this.errorFormulario.set(null);
-    this.frmHuesped.reset({
-      cedula: huesped.cedula,
-      nombres: huesped.nombres,
-      apellidos: huesped.apellidos,
-      email: huesped.email,
-      telefono: huesped.telefono ?? '',
+    if (this.cargandoEdicion() !== null) return;
+    this.cargandoEdicion.set(huesped.id);
+    this.errorEdicion.set(null);
+
+    this.huespedService.buscarPorId(huesped.id).subscribe({
+      next: actual => {
+        this.cargandoEdicion.set(null);
+        this.editandoId.set(actual.id);
+        this.errorFormulario.set(null);
+        this.frmHuesped.reset({
+          cedula: actual.cedula,
+          nombres: actual.nombres,
+          apellidos: actual.apellidos,
+          email: actual.email,
+          telefono: actual.telefono ?? '',
+        });
+        this.modalAbierto.set(true);
+      },
+      error: (err: Error) => {
+        this.cargandoEdicion.set(null);
+        this.errorEdicion.set(err.message);
+      },
     });
-    this.modalAbierto.set(true);
   }
 
   cerrarModal(): void {

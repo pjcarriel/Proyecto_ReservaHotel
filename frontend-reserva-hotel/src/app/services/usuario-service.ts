@@ -40,4 +40,10 @@ export class UsuarioService {
       .patch<ActionResponse<Usuario>>(`${this.url}/${id}`, { activo })
       .pipe(map(res => res.result));
   }
+
+  eliminar(id: number): Observable<null> {
+    return this.http
+      .delete<ActionResponse<null>>(`${this.url}/${id}`)
+      .pipe(map(res => res.result));
+  }
 }
