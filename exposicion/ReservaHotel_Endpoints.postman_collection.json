@@ -1,8 +1,8 @@
 {
   "info": {
-    "_postman_id": "e41c8392-9ea0-44de-8658-9e71b78665d9",
+    "_postman_id": "072ec0f0-d53e-4a6f-b903-35011f0a3bd8",
     "name": "Reserva Hotel · Todos los endpoints",
-    "description": "Una petición por cada endpoint del backend (28: health, login, Usuario, TipoHabitacion, Habitacion, Huesped y Reserva, más el filtro ?huespedId). Antes de ejecutar, completa la variable adminPassword de la colección (no se guarda en el repositorio). Ejecuta la colección completa en orden con Run collection: el login guarda el token y cada creación guarda su id. Los datos llevan un sufijo único para poder repetir la ejecución.",
+    "description": "Una petición por cada endpoint del backend (28: health, login, Usuario, TipoHabitacion, Habitacion, Huesped y Reserva, más el filtro ?huespedId). Antes de ejecutar, escribe la contraseña del admin en la variable adminPassword de la colección o directamente en el Body del login. Ejecuta la colección completa en orden con Run collection: el login guarda el token y cada creación guarda su id. Los datos llevan un sufijo único para poder repetir la ejecución.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "auth": {
@@ -69,8 +69,7 @@
                   "const d = new Date(); d.setDate(d.getDate() + 30 + Math.floor(Math.random()*300));",
                   "const f = x => x.toISOString().slice(0,10);",
                   "pm.collectionVariables.set('fechaEntrada', f(d));",
-                  "d.setDate(d.getDate() + 3); pm.collectionVariables.set('fechaSalida', f(d));",
-                  "if (!pm.variables.get('adminPassword')) throw new Error('Completa la variable adminPassword de la colección');"
+                  "d.setDate(d.getDate() + 3); pm.collectionVariables.set('fechaSalida', f(d));"
                 ]
               }
             },
