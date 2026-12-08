@@ -1,9 +1,30 @@
 import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { AbstractControl, FormBuilder, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
 import { PageHeaderComponent } from '../../layout/page-header/page-header';
 import { IconComponent } from '../../layout/icon/icon';
 import { HuespedService } from '../../services/huesped-service';
 import { Huesped, HuespedRequest } from '../../models/huesped';
+
+export type TipoDocumento = 'CEDULA' | 'PASAPORTE';
+
+// Valida una cédula ecuatoriana: 10 dígitos, provincia 01-24 (o 30),
+// tercer dígito menor a 6 y dígito verificador por módulo 10.
+export function esCedulaEcuatoriana(valor: string): boolean {
+  if (!/^\d{10}$/.test(valor)) return false;
+  const provincia = Number(valor.substring(0, 2));
+  if (!((provincia >= 1 && provincia <= 24) || provincia === 30)) return false;
+  if (Number(valor[2]) >= 6) return false;
+
+  const coeficientes = [2, 1, 2, 1, 2, 1, 2, 1, 2];
+  let suma = 0;
+  for (let i = 0; i < 9; i++) {
+    let producto = Number(valor[i]) * coeficientes[i];
+    if (producto > 9) producto -= 9;
+    suma += producto;
+  }
+  const verificador = (10 - (suma % 10)) % 10;
+  return verificador === Number(valor[9]);
+}
 
 @Component({
   imports: [ReactiveFormsModule, PageHeaderComponent, IconComponent],
@@ -50,8 +71,22 @@ export class HuespedesComponent implements OnInit {
     );
   });
 
+  tipoDocumento = signal<TipoDocumento>('CEDULA');
+
+  // Valida según el tipo de documento seleccionado en el switch
+  private validarDocumento = (control: AbstractControl<string>): ValidationErrors | null => {
+    const valor = (control.value ?? '').trim();
+    if (!valor) return null;
+    if (this.tipoDocumento() === 'CEDULA') {
+      if (!/^\d{10}$/.test(valor)) return { cedulaFormato: true };
+      if (!esCedulaEcuatoriana(valor)) return { cedulaInvalida: true };
+      return null;
+    }
+    return /^[A-Za-z0-9]{5,13}$/.test(valor) ? null : { pasaporteFormato: true };
+  };
+
   frmHuesped = this.fb.nonNullable.group({
-    cedula: ['', [Validators.required, Validators.maxLength(13)]],
+    cedula: ['', [Validators.required, this.validarDocumento]],
     nombres: ['', [Validators.required, Validators.maxLength(60)]],
     apellidos: ['', [Validators.required, Validators.maxLength(60)]],
     email: ['', [Validators.required, Validators.email, Validators.maxLength(100)]],
@@ -81,6 +116,7 @@ export class HuespedesComponent implements OnInit {
   abrirNuevo(): void {
     this.editandoId.set(null);
     this.errorFormulario.set(null);
+    this.tipoDocumento.set('CEDULA');
     this.frmHuesped.reset({
       cedula: '',
       nombres: '',
@@ -102,6 +138,7 @@ export class HuespedesComponent implements OnInit {
         this.cargandoEdicion.set(null);
         this.editandoId.set(actual.id);
         this.errorFormulario.set(null);
+        this.tipoDocumento.set(/^\d{10}$/.test(actual.cedula) ? 'CEDULA' : 'PASAPORTE');
         this.frmHuesped.reset({
           cedula: actual.cedula,
           nombres: actual.nombres,
@@ -116,6 +153,26 @@ export class HuespedesComponent implements OnInit {
         this.errorEdicion.set(err.message);
       },
     });
+  }
+
+  cambiarTipoDocumento(tipo: TipoDocumento): void {
+    if (this.tipoDocumento() === tipo) return;
+    this.tipoDocumento.set(tipo);
+    const control = this.frmHuesped.controls.cedula;
+    control.setValue('');
+    control.markAsUntouched();
+  }
+
+  // Filtra lo que se escribe: solo dígitos en cédula, solo letras y números en pasaporte
+  filtrarDocumento(evento: Event): void {
+    const input = evento.target as HTMLInputElement;
+    const limpio = this.tipoDocumento() === 'CEDULA'
+      ? input.value.replace(/\D/g, '').slice(0, 10)
+      : input.value.replace(/[^A-Za-z0-9]/g, '').toUpperCase().slice(0, 13);
+    if (limpio !== input.value) {
+      input.value = limpio;
+    }
+    this.frmHuesped.controls.cedula.setValue(limpio);
   }
 
   cerrarModal(): void {
@@ -136,7 +193,7 @@ export class HuespedesComponent implements OnInit {
 
     const raw = this.frmHuesped.getRawValue();
     const payload: HuespedRequest = {
-      cedula: raw.cedula.trim(),
+      cedula: raw.cedula.trim().toUpperCase(),
       nombres: raw.nombres.trim(),
       apellidos: raw.apellidos.trim(),
       email: raw.email.trim(),

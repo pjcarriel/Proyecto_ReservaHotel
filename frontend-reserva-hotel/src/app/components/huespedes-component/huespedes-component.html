@@ -139,12 +139,28 @@
       <form class="modal-form" [formGroup]="frmHuesped" (ngSubmit)="guardar()" novalidate>
         <div class="fila-dos">
           <div class="grupo">
-            <label for="h-cedula">Cédula / Pasaporte *</label>
-            <input id="h-cedula" class="campo" formControlName="cedula" maxlength="13" placeholder="1710034065" />
+            <div class="etiqueta-documento">
+              <label for="h-cedula">{{ tipoDocumento() === 'CEDULA' ? 'Cédula' : 'Pasaporte' }} *</label>
+              <div class="segmentos" role="group" aria-label="Tipo de documento">
+                <button type="button" [attr.aria-pressed]="tipoDocumento() === 'CEDULA'"
+                        (click)="cambiarTipoDocumento('CEDULA')">Cédula</button>
+                <button type="button" [attr.aria-pressed]="tipoDocumento() === 'PASAPORTE'"
+                        (click)="cambiarTipoDocumento('PASAPORTE')">Pasaporte</button>
+              </div>
+            </div>
+            <input id="h-cedula" class="campo" formControlName="cedula"
+                   [attr.maxlength]="tipoDocumento() === 'CEDULA' ? 10 : 13"
+                   [attr.inputmode]="tipoDocumento() === 'CEDULA' ? 'numeric' : 'text'"
+                   [placeholder]="tipoDocumento() === 'CEDULA' ? '1710034065' : 'A1234567'"
+                   (input)="filtrarDocumento($event)" />
             @if (frmHuesped.controls.cedula.touched && frmHuesped.controls.cedula.invalid) {
               <small class="ayuda-error">
-                @if (frmHuesped.controls.cedula.errors?.['required']) { La cédula es obligatoria }
-                @else { Máximo 13 caracteres }
+                @if (frmHuesped.controls.cedula.errors?.['required']) {
+                  {{ tipoDocumento() === 'CEDULA' ? 'La cédula es obligatoria' : 'El pasaporte es obligatorio' }}
+                }
+                @else if (frmHuesped.controls.cedula.errors?.['cedulaFormato']) { La cédula debe tener 10 dígitos }
+                @else if (frmHuesped.controls.cedula.errors?.['cedulaInvalida']) { No es una cédula ecuatoriana válida }
+                @else { El pasaporte debe tener entre 5 y 13 letras o números }
               </small>
             }
           </div>
