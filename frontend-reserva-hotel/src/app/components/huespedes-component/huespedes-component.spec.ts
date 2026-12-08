@@ -83,7 +83,7 @@ describe('HuespedesComponent', () => {
     const comp = fixture.componentInstance;
     comp.abrirNuevo();
     comp.frmHuesped.setValue({
-      cedula: '1722334455',
+      cedula: '1722334453',
       nombres: 'Lucía',
       apellidos: 'Torres',
       email: 'lucia@mail.com',
@@ -97,7 +97,7 @@ describe('HuespedesComponent', () => {
       message: 'Huésped creado correctamente',
       result: {
         id: 3,
-        cedula: '1722334455',
+        cedula: '1722334453',
         nombres: 'Lucía',
         apellidos: 'Torres',
         email: 'lucia@mail.com',
@@ -110,6 +110,26 @@ describe('HuespedesComponent', () => {
 
     expect(comp.huespedes().length).toBe(1);
     expect(comp.modalAbierto()).toBe(false);
+  });
+
+  it('valida cédula ecuatoriana y permite letras solo en pasaporte', () => {
+    const fixture = TestBed.createComponent(HuespedesComponent);
+    fixture.detectChanges();
+    http.expectOne(`${environment.apiURL}/huesped`).flush({ message: 'ok', result: [] });
+    const comp = fixture.componentInstance;
+    const control = comp.frmHuesped.controls.cedula;
+
+    comp.abrirNuevo();
+    control.setValue('1710034065');
+    expect(control.valid).toBe(true);
+    control.setValue('1710034066');
+    expect(control.errors?.['cedulaInvalida']).toBe(true);
+    control.setValue('ABC123');
+    expect(control.errors?.['cedulaFormato']).toBe(true);
+
+    comp.cambiarTipoDocumento('PASAPORTE');
+    control.setValue('ABC123');
+    expect(control.valid).toBe(true);
   });
 
   it('editar consulta GET /huesped/{id} y llena el formulario con los datos del backend', () => {

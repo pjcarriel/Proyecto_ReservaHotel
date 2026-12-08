@@ -1,19 +1,21 @@
 <div class="layout" [class.abierto]="menuAbierto()" [class.colapsado]="colapsado()">
 
   <aside class="sidebar" id="menu-lateral">
-    <a class="marca" routerLink="/" title="Hotel Reservas">
-      <span class="marca-logo"><app-icon nombre="campana" /></span>
-      <span class="marca-texto">
+    <div class="cabecera-menu">
+      <a class="marca" routerLink="/" title="Hotel Reservas">
+        <span class="marca-logo"><app-icon nombre="campana" /></span>
         <span class="marca-nombre">Hotel Reservas</span>
-        <span class="marca-sub">Panel de recepción</span>
-      </span>
-    </a>
+      </a>
+      <button type="button" class="btn-contraer solo-escritorio" (click)="alternarColapsado()"
+              [attr.aria-label]="colapsado() ? 'Expandir menú' : 'Contraer menú'"
+              [attr.title]="colapsado() ? 'Expandir menú' : 'Contraer menú'">
+        <app-icon nombre="contraer" />
+      </button>
+    </div>
 
     <nav aria-label="Menú principal">
       @for (seccion of secciones(); track seccion.titulo) {
-        @if (seccion.titulo) {
-          <p class="titulo-seccion">{{ seccion.titulo }}</p>
-        }
+        <p class="titulo-seccion">{{ seccion.titulo || 'Panel' }}</p>
         <ul>
           @for (op of seccion.opciones; track op.ruta) {
             <li>
@@ -24,12 +26,12 @@
                    ariaCurrentWhenActive="page"
                    [routerLinkActiveOptions]="{ exact: op.ruta === '/' }"
                    [attr.title]="colapsado() ? op.texto : null">
-                  <app-icon [nombre]="op.icono" />
+                  <span class="item-icono"><app-icon [nombre]="op.icono" /></span>
                   <span class="item-texto">{{ op.texto }}</span>
                 </a>
               } @else {
                 <span class="item pendiente" [attr.title]="op.texto + ' · en construcción'">
-                  <app-icon [nombre]="op.icono" />
+                  <span class="item-icono"><app-icon [nombre]="op.icono" /></span>
                   <span class="item-texto">{{ op.texto }}</span>
                   <span class="pronto">Pronto</span>
                 </span>
@@ -39,20 +41,6 @@
         </ul>
       }
     </nav>
-
-    <!-- Usuario de la sesión -->
-    @if (usuario(); as u) {
-      <div class="sesion">
-        <span class="avatar" [attr.title]="colapsado() ? u.username + ' · ' + rolTexto() : null">{{ inicial() }}</span>
-        <span class="sesion-texto">
-          <span class="sesion-nombre">{{ u.username }}</span>
-          <span class="sesion-rol">{{ rolTexto() }}</span>
-        </span>
-        <button type="button" class="salir" (click)="cerrarSesion()" aria-label="Cerrar sesión" title="Cerrar sesión">
-          <app-icon nombre="salida" />
-        </button>
-      </div>
-    }
 
     <button type="button" class="api" [attr.data-estado]="estadoApi()" (click)="verificarApi()"
             title="Volver a comprobar la conexión con el backend">
@@ -78,7 +66,7 @@
       <button type="button" class="btn-barra solo-escritorio" (click)="alternarColapsado()"
               [attr.aria-label]="colapsado() ? 'Expandir menú' : 'Contraer menú'"
               [attr.title]="colapsado() ? 'Expandir menú' : 'Contraer menú'">
-        <app-icon nombre="panel" />
+        <app-icon nombre="menu" />
       </button>
 
       <nav class="migas" aria-label="Ubicación">
@@ -93,7 +81,34 @@
         }
       </nav>
 
-      <span class="fecha"><app-icon nombre="calendario" /><span>{{ fecha }}</span></span>
+      <div class="barra-derecha">
+        <span class="fecha"><app-icon nombre="calendario" /><span>{{ fecha }}</span></span>
+        @if (usuario(); as u) {
+          <div class="usuario-menu" [attr.data-rol]="u.rol">
+            <button type="button" class="chip-usuario" (click)="alternarMenuUsuario()"
+                    aria-haspopup="menu" [attr.aria-expanded]="menuUsuarioAbierto()" aria-controls="menu-usuario">
+              <span class="chip-avatar"><app-icon [nombre]="rolIcono()" /></span>
+              <span class="chip-nombre">{{ u.username }}</span>
+              <app-icon class="chip-flecha" nombre="chevron" />
+            </button>
+            @if (menuUsuarioAbierto()) {
+              <div class="desplegable-fondo" (click)="cerrarMenuUsuario()"></div>
+              <div class="desplegable" id="menu-usuario" role="menu">
+                <div class="desplegable-cabecera">
+                  <span class="chip-avatar grande"><app-icon [nombre]="rolIcono()" /></span>
+                  <span class="desplegable-datos">
+                    <strong>{{ u.username }}</strong>
+                    <span class="desplegable-rol">{{ rolTexto() }}</span>
+                  </span>
+                </div>
+                <button type="button" class="desplegable-salir" role="menuitem" (click)="cerrarSesion()">
+                  <app-icon nombre="salida" /> Cerrar sesión
+                </button>
+              </div>
+            }
+          </div>
+        }
+      </div>
     </header>
 
     <!-- Aquí aparece la pantalla de la ruta hija -->

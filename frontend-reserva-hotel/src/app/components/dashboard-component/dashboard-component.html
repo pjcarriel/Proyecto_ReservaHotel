@@ -31,8 +31,7 @@
 <section class="indicadores" aria-label="Indicadores">
   @for (ind of indicadores(); track ind.titulo) {
     <article class="tarjeta indicador" [attr.data-tono]="ind.tono" [attr.aria-busy]="cargando()">
-      <span class="indicador-icono"><app-icon [nombre]="ind.icono" /></span>
-      <div>
+      <div class="indicador-texto">
         <p class="indicador-titulo">{{ ind.titulo }}</p>
         @if (cargando()) {
           <span class="esqueleto valor-cargando" aria-hidden="true"></span>
@@ -42,6 +41,7 @@
         }
         <p class="indicador-detalle">{{ ind.detalle }}</p>
       </div>
+      <span class="indicador-icono"><app-icon [nombre]="ind.icono" /></span>
     </article>
   }
 </section>

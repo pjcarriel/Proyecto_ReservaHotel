@@ -37,6 +37,9 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
         @case ('candado') { <rect x="4.5" y="10.5" width="15" height="10" rx="2" /><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3M12 14.5v2.5" /> }
         @case ('ojo') { <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" /><circle cx="12" cy="12" r="3" /> }
         @case ('ojo-cerrado') { <path d="M3 3l18 18M10.6 5.6A9.9 9.9 0 0 1 12 5.5c6 0 9.5 6.5 9.5 6.5a17 17 0 0 1-3 3.8M6.3 6.4A16.6 16.6 0 0 0 2.5 12S6 18.5 12 18.5a9.4 9.4 0 0 0 4.2-1M9.9 9.9a3 3 0 0 0 4.2 4.2" /> }
+        @case ('admin') { <circle cx="10" cy="7.5" r="3.8" /><path d="M3 20.5a7 7 0 0 1 10.5-6.1M18 12.5l3.5 1.4v2.6c0 2.2-1.5 3.8-3.5 4.5-2-.7-3.5-2.3-3.5-4.5v-2.6z" /><path d="m16.6 17 1 1 1.8-1.9" /> }
+        @case ('recepcionista') { <circle cx="12" cy="9" r="4" /><path d="M5 20.5a7 7 0 0 1 14 0M7.2 9.5V8a4.8 4.8 0 0 1 9.6 0v1.5M16.8 9.5v1.2a2 2 0 0 1-2 2h-1.3" /> }
+        @case ('contraer') { <circle cx="12" cy="12" r="9" /><path d="m13.5 8.5-3.5 3.5 3.5 3.5" /> }
         @case ('alerta') { <circle cx="12" cy="12" r="9" /><path d="M12 7.5v5.5M12 16.5h.01" /> }
       }
     </svg>

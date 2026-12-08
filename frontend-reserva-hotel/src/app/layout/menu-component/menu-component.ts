@@ -15,6 +15,7 @@ const CLAVE_COLAPSADO = 'hotel.menu-colapsado';
 @Component({
   imports: [RouterOutlet, RouterLink, RouterLinkActive, IconComponent],
   selector: 'app-menu-component',
+  host: { '(document:keydown.escape)': 'cerrarMenuUsuario()' },
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './menu-component.css',
   templateUrl: './menu-component.html',
@@ -26,9 +27,12 @@ export class MenuComponent {
 
   // Usuario de la sesión (nombre, rol y cerrar sesión)
   readonly usuario = this.loginService.usuarioSession;
-  readonly inicial = computed(() => this.usuario()?.username.charAt(0) ?? '?');
-  readonly rolTexto = computed(() =>
-    this.usuario()?.rol === Rol.ADMIN ? 'Administrador' : 'Recepcionista');
+  readonly esAdmin = computed(() => this.usuario()?.rol === Rol.ADMIN);
+  readonly rolTexto = computed(() => this.esAdmin() ? 'Administrador' : 'Recepcionista');
+  // Ícono del perfil según el rol (en lugar de foto)
+  readonly rolIcono = computed(() => this.esAdmin() ? 'admin' : 'recepcionista');
+
+  menuUsuarioAbierto = signal(false);
 
   // Solo las opciones que el rol del usuario puede usar; se ocultan las secciones que quedan vacías
   readonly secciones = computed(() => {
@@ -73,7 +77,10 @@ export class MenuComponent {
     // En celular, cerrar el menú al cambiar de pantalla
     this.router.events
       .pipe(filter(e => e instanceof NavigationEnd), takeUntilDestroyed())
-      .subscribe(() => this.cerrarMenu());
+      .subscribe(() => {
+        this.cerrarMenu();
+        this.cerrarMenuUsuario();
+      });
 
     // Recordar si el menú quedó contraído
     effect(() => {
@@ -101,11 +108,20 @@ export class MenuComponent {
     this.colapsado.update(v => !v);
   }
 
+  alternarMenuUsuario(): void {
+    this.menuUsuarioAbierto.update(v => !v);
+  }
+
+  cerrarMenuUsuario(): void {
+    this.menuUsuarioAbierto.set(false);
+  }
+
   cerrarMenu(): void {
     this.menuAbierto.set(false);
   }
 
   cerrarSesion(): void {
+    this.cerrarMenuUsuario();
     this.loginService.logout();
     this.router.navigate(['/login']);
   }

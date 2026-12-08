@@ -52,10 +52,10 @@
 .accion-peligro {
   background: var(--peligro-suave);
   color: var(--peligro);
-  border-color: #efccc5;
+  border-color: rgba(240, 103, 92, 0.35);
 }
 .accion-peligro:not(:disabled):hover {
-  background: #f6d9d3;
+  background: rgba(240, 103, 92, 0.22);
 }
 .etiqueta {
   white-space: nowrap;
@@ -102,12 +102,12 @@
 .mensaje-exito {
   background: var(--exito-suave);
   color: var(--exito);
-  border-color: #bcdcca;
+  border-color: rgba(60, 196, 124, 0.35);
 }
 .mensaje-error {
   background: var(--peligro-suave);
   color: var(--peligro);
-  border-color: #efccc5;
+  border-color: rgba(240, 103, 92, 0.35);
 }
 .cerrar-mensaje,
 .cerrar-modal {
@@ -141,11 +141,11 @@
   border-radius: var(--radio-lg);
   background: var(--superficie);
   color: var(--texto);
-  box-shadow: 0 24px 70px #13223540;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.5);
   overflow-y: auto;
 }
 .modal::backdrop {
-  background: #13223580;
+  background: rgba(8, 11, 20, 0.65);
   backdrop-filter: blur(2px);
 }
 .modal-confirmacion {
@@ -242,7 +242,7 @@ textarea.campo {
   color: white;
 }
 .btn-peligro:not(:disabled):hover {
-  background: #a1372d;
+  background: #d9534a;
 }
 .explicacion-eliminar {
   color: var(--texto-suave);
