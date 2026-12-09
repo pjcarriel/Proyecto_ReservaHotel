@@ -29,13 +29,16 @@ public class Huesped {
 
     // Fábrica estática para creación desde petición de usuario
     public static Huesped nuevo(String cedula, String nombres, String apellidos, String email, String telefono) {
-        validarDatosBasicos(cedula, nombres, apellidos);
+        // La cédula y el email son objetos de valor: se validan al crearse
+        DocumentoIdentidad documento = new DocumentoIdentidad(cedula);
+        Email correo = new Email(email);
+        validarDatosBasicos(nombres, apellidos);
         return new Huesped(
                 null,
-                cedula.trim(),
+                documento.valor(),
                 nombres.trim(),
                 apellidos.trim(),
-                normalizar(email),
+                correo.valor(),
                 normalizar(telefono),
                 null,
                 null
@@ -44,18 +47,17 @@ public class Huesped {
 
     // Mutación controlada para actualización de campos editables
     public void actualizar(String cedula, String nombres, String apellidos, String email, String telefono) {
-        validarDatosBasicos(cedula, nombres, apellidos);
-        this.cedula = cedula.trim();
+        DocumentoIdentidad documento = new DocumentoIdentidad(cedula);
+        Email correo = new Email(email);
+        validarDatosBasicos(nombres, apellidos);
+        this.cedula = documento.valor();
         this.nombres = nombres.trim();
         this.apellidos = apellidos.trim();
-        this.email = normalizar(email);
+        this.email = correo.valor();
         this.telefono = normalizar(telefono);
     }
 
-    private static void validarDatosBasicos(String cedula, String nombres, String apellidos) {
-        if (cedula == null || cedula.trim().isEmpty()) {
-            throw new DatoInvalidoException("La cédula no puede estar vacía");
-        }
+    private static void validarDatosBasicos(String nombres, String apellidos) {
         if (nombres == null || nombres.trim().isEmpty()) {
             throw new DatoInvalidoException("Los nombres no pueden estar vacíos");
         }

@@ -1,6 +1,7 @@
 package com.example.backend_reservashotel.domain.models;
 
 import com.example.backend_reservashotel.domain.exception.DatoInvalidoException;
+import com.example.backend_reservashotel.domain.exception.ReglaNegocioException;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -67,6 +68,13 @@ public class Habitacion {
 
     public boolean estaDisponible() {
         return estado == EstadoHabitacion.DISPONIBLE;
+    }
+
+    // Regla del dominio: una habitación en MANTENIMIENTO no puede reservarse
+    public void validarReservable() {
+        if (estado == EstadoHabitacion.MANTENIMIENTO) {
+            throw new ReglaNegocioException("La habitación " + numero + " está en mantenimiento y no puede reservarse");
+        }
     }
 
     public Long getId() {

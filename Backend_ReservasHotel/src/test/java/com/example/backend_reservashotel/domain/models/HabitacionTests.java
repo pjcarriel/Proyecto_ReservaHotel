@@ -1,6 +1,7 @@
 package com.example.backend_reservashotel.domain.models;
 
 import com.example.backend_reservashotel.domain.exception.DatoInvalidoException;
+import com.example.backend_reservashotel.domain.exception.ReglaNegocioException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.NullAndEmptySource;
@@ -109,5 +110,14 @@ class HabitacionTests {
         assertEquals("202", actual.getNumero());
         assertEquals(new BigDecimal("60.25"), actual.getPrecioNoche());
         assertFalse(actual.estaDisponible());
+    }
+
+    @Test
+    void reglaHabitacionEnMantenimientoNoSeReserva() {
+        Habitacion actual = Habitacion.nuevo("101", 1, new BigDecimal("45.50"),
+                EstadoHabitacion.MANTENIMIENTO, tipo);
+
+        ReglaNegocioException ex = assertThrows(ReglaNegocioException.class, actual::validarReservable);
+        assertEquals("La habitación 101 está en mantenimiento y no puede reservarse", ex.getMessage());
     }
 }

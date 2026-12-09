@@ -31,6 +31,14 @@ class TipoHabitacionTests {
     }
 
     @Test
+    void reglaCapacidadMaxima() {
+        DatoInvalidoException ex = assertThrows(DatoInvalidoException.class,
+                () -> TipoHabitacion.nuevo("Suite", "Suite familiar con vista al mar", 11));
+        assertEquals("La capacidad no puede superar 10 personas", ex.getMessage());
+        assertEquals(10, TipoHabitacion.nuevo("Suite", "Suite familiar con vista al mar", 10).getCapacidad());
+    }
+
+    @Test
     void nuevoRecortaNombreYDescripcion() {
         TipoHabitacion tipo = TipoHabitacion.nuevo("  Doble ", "  Habitación para dos personas  ", 2);
 

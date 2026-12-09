@@ -6,6 +6,7 @@ import java.time.LocalDateTime;
 
 public class TipoHabitacion {
     private static final int DESCRIPCION_MINIMA = 15;
+    private static final int CAPACIDAD_MAXIMA = 10;
 
     private Long id;
     private String nombre;
@@ -38,7 +39,8 @@ public class TipoHabitacion {
         this.capacidad = capacidad;
     }
 
-    // Reglas del dominio: nombre obligatorio, descripción de al menos 15 caracteres y capacidad mayor a 0
+    // Reglas del dominio: nombre obligatorio, descripción de al menos 15 caracteres
+    // y capacidad entre 1 y 10 personas
     private static void validarDatosBasicos(String nombre, String descripcion, int capacidad) {
         if (nombre == null || nombre.trim().isEmpty()) {
             throw new DatoInvalidoException("El nombre del tipo de habitación no puede estar vacío");
@@ -48,6 +50,9 @@ public class TipoHabitacion {
         }
         if (capacidad <= 0) {
             throw new DatoInvalidoException("La capacidad debe ser mayor a 0");
+        }
+        if (capacidad > CAPACIDAD_MAXIMA) {
+            throw new DatoInvalidoException("La capacidad no puede superar " + CAPACIDAD_MAXIMA + " personas");
         }
     }
 
