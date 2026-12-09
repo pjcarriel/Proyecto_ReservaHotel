@@ -12,7 +12,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class ReservaTests {
 
-    private final Huesped huesped = Huesped.nuevo("1712345678", "Carlos", "Mendoza", "carlos@correo.com", "0991234567");
+    private final Huesped huesped = Huesped.nuevo("1710034065", "Carlos", "Mendoza", "carlos@correo.com", "0991234567");
     private final TipoHabitacion tipo = TipoHabitacion.nuevo("Doble", "Habitación doble estándar", 2);
 
     @Test

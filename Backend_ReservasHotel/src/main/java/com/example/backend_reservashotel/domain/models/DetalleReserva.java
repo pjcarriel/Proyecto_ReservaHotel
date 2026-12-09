@@ -1,7 +1,6 @@
 package com.example.backend_reservashotel.domain.models;
 
 import com.example.backend_reservashotel.domain.exception.DatoInvalidoException;
-import com.example.backend_reservashotel.domain.exception.ReglaNegocioException;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -26,9 +25,7 @@ public class DetalleReserva {
         if (habitacion == null) {
             throw new DatoInvalidoException("La habitación es obligatoria");
         }
-        if (!habitacion.estaDisponible()) {
-            throw new ReglaNegocioException("La habitación " + habitacion.getNumero() + " no está disponible");
-        }
+        habitacion.validarReservable();
         if (noches <= 0) {
             throw new DatoInvalidoException("El número de noches debe ser mayor a 0");
         }
